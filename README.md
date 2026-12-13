@@ -1,54 +1,65 @@
 # Ordynator
 
-Plan-driven orchestration for Claude Code: turn an idea into a plan, sort the project's board, run every ready plan as
-a parallel background lane within your quota, and fold what got built back into the docs.
+Plan-driven orchestration for Claude Code. Tell it an idea: it brainstorms it with you into a plan, sorts your board,
+runs every ready plan as a parallel background lane within your quota, and folds what got built back into the docs.
 
 ==================================================
 
-## The flow
-
-`ordynator-new-idea` → plan in `TODO/Now/` → `ordynator-prepare` → `TODO/ORDYNATOR_PLAN.md` → `ordynator` (lanes) →
-`ordynator-document`
-
-- **`ordynator-new-idea`**: a brainstorm that finds the problem behind the request, proposes one winner and writes a
-  plan a builder can run without asking again. Ends with one check by a fresh agent.
-- **`ordynator-prepare`**: cleans git to one `main` with no lost work, then sorts every plan and quick note into
-  Ready / Brainstorm / Waiting / Future from one machine-read line (`**Status:**`), asks its open questions in one batch
-  and writes the run table.
-- **`ordynator`**: launches every ready plan as a background lane (`ordynator-lane`, Sonnet), up to five at once,
-  throttled by your 5-hour and weekly usage. Lanes commit per stage, settle file collisions between themselves, and
-  report in three lines. Long plans run in legs of ~5 stages, each a fresh lane.
-- **`ordynator-quick`**: runs only `TODO/QUICK.md`, the inbox for small notes.
-- **`ordynator-for-me`**: retries everything parked for you and leaves only what truly needs you (a login, a secret,
-  a decision).
-- **`ordynator-document`**: checks finished plans against the code, writes what lasts into the docs, archives the plan.
-- **`ordynator-setup`**: first run in a project: creates `__PROJECT_STAR__.md`, `TODO/` and one rule in `CLAUDE.md`.
-
-
-## Install
-
-In Claude Code:
+## Install: paste this to your agent
 
 ```
-/plugin marketplace add JacekPodanowski/ordynator
-/plugin install ordynator@ordynator
+Install the Ordynator plugin for Claude Code from https://github.com/JacekPodanowski/ordynator
+Run: claude plugin marketplace add JacekPodanowski/ordynator
+Then: claude plugin install ordynator@ordynator
+Then set it up in this project with the ordynator-setup skill, and tell me what it created.
 ```
 
-Then, in your project: "set up the ordynator", "new idea: …", "prepare", "Ordynator run".
+Or type it yourself in Claude Code: `/plugin marketplace add JacekPodanowski/ordynator`, then
+`/plugin install ordynator@ordynator`, then "set up the ordynator".
 
-As a plugin the skills and agents are namespaced (`ordynator:ordynator-prepare`, `ordynator:ordynator-lane`); the
-skills know both forms. To install by hand instead, copy `skills/*` to `~/.claude/skills/` and `agents/*` to
-`~/.claude/agents/`.
+
+## How it works
+
+`ordynator-setup` gives your project this board:
+
+```
+your-project/
+├── __PROJECT_STAR__.md      # what matters now in this project: initiatives, priorities, up next
+├── CLAUDE.md                # gains one short rule pointing agents at the board
+└── TODO/
+    ├── README.md            # the layout in 6 lines, your test and ship commands, live systems
+    ├── ORDYNATOR_PLAN.md    # the run table and claim board: which lane owns which plan and files
+    ├── QUICK.md             # raw inbox: paste small notes from your phone, prepare sorts them
+    ├── FOR_YOU.md           # only what truly needs you: a login, a secret, a decision
+    ├── Now/                 # active plans, one .md per plan, each with a machine-read **Status:** line
+    ├── Future/              # plans for later, never launched
+    └── Done/                # finished plans, after their lasting facts moved into your docs
+```
+
+- **A new idea:** say "new idea: …". `ordynator-new-idea` brainstorms it with you, finds the real problem behind it,
+  proposes the simplest solution that ends it, and writes a plan in `TODO/Now/` a builder can run without asking again.
+- **Prepare:** `ordynator-prepare` cleans git to one `main` with no lost work, sorts every plan and quick note into
+  Ready / Brainstorm / Waiting / Future, asks all open questions in one batch, and writes the run table.
+- **Run:** "Ordynator run". `ordynator` launches every ready plan as a background lane (`ordynator-lane`, Sonnet), up
+  to five at once, ordered by priority, then dependencies, then shortest first. Lanes commit per stage, settle file
+  collisions between themselves and report in three lines. Long plans run in legs of ~5 stages, each a fresh lane.
+- **After:** `ordynator-document` checks finished plans against the code, writes what lasts into the docs and moves
+  the plan to `Done/`. `ordynator-for-me` retries everything parked in `FOR_YOU.md` and leaves only what needs you.
+  `ordynator-quick` runs only `QUICK.md`.
+- **`md`:** how every Markdown file is written (plans, README, docs, `SKILL.md`), with its line limits and the machine
+  contracts code reads in `skills/md/RULES.md`. To have it load on every `.md` edit, copy that file to
+  `~/.claude/rules/md.md`.
 
 
 ## What it assumes
 
 - A git repository with `main` as the working branch. Lanes commit by pathspec and never push; the run pushes `main`.
-- Plans in `TODO/` follow `skills/ordynator/PLAN_FORMAT.md` (stars, L2 concept plans, L3 build plans, `QUICK.md`,
-  `FOR_YOU.md`). Run rules: `PLAN_RULES.md`; stage time estimates: `TIMES.md`.
+- Plans follow `skills/ordynator/PLAN_FORMAT.md` (stars, L2 concept plans, L3 build plans, `QUICK.md`, `FOR_YOU.md`).
+  Run rules: `PLAN_RULES.md`; stage time estimates: `TIMES.md`.
 - Your `CLAUDE.md` holds what is yours: your shell, standing approvals (what agents may do without asking), how you
   ship. The skills read it and never repeat it. Without it they ask, once, in one batch.
-- Work that needs you lands in `TODO/FOR_YOU.md`, never in the middle of a run.
+- As a plugin the skills and agents are namespaced (`ordynator:ordynator-prepare`); the skills know both forms. To
+  install by hand instead, copy `skills/*` to `~/.claude/skills/` and `agents/*` to `~/.claude/agents/`.
 
 
 ## Quota

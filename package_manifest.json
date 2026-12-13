@@ -1,8 +1,9 @@
 {
   "skills": ["ordynator", "ordynator-prepare", "ordynator-quick", "ordynator-document", "ordynator-for-me",
-             "ordynator-new-idea", "ordynator-setup"],
+             "ordynator-new-idea", "ordynator-setup", "md"],
   "agents": ["ordynator-lane", "ordynator-helper"],
   "files": {
+    "skills/md/RULES.md": "rules/md.md",
     "scripts/ordynator_usage.py": "hooks/ordynator_usage.py",
     "scripts/apply_ordynator_settings.py": "hooks/apply_ordynator_settings.py"
   }
