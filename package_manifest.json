@@ -1,0 +1,9 @@
+{
+  "skills": ["ordynator", "ordynator-prepare", "ordynator-quick", "ordynator-document", "ordynator-for-me",
+             "ordynator-new-idea", "ordynator-setup"],
+  "agents": ["ordynator-lane", "ordynator-helper"],
+  "files": {
+    "scripts/ordynator_usage.py": "hooks/ordynator_usage.py",
+    "scripts/apply_ordynator_settings.py": "hooks/apply_ordynator_settings.py"
+  }
+}

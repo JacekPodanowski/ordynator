@@ -1,0 +1,37 @@
+---
+name: ordynator-document
+description: "Use to document finished plans (\"document\", \"ordynator document\", \"archive done plans\"): verifies they are complete, writes lasting behaviour into the docs, removes the plan, tidies active ones."
+model: sonnet
+---
+
+# Ordynator document
+
+Checks that finished plans are really done, moves what lasts into the project docs, removes the plan, and tidies the
+active plans.
+
+
+## Rules
+- **Scope first:** cleanup has two parts. **Now** tidies the active plans in `TODO/Now/` (and `Future/`) and never moves
+  or archives anything; **Done** archives finished plans and never edits active plans, except dead links to a moved
+  plan; or **both**. If the owner's words name the scope ("clean the Now plans", "archive the done ones", "everything"), use
+  it; if not, **ask once, before touching anything**, with a recommendation: "Now plans, Done plans, or both?". Never
+  assume "both": a Done plan can be linked from many places.
+- **Owner notes first** (PLAN_RULES "Owner notes") in any plan you touch: integrate or delete them, never archive
+  them.
+- **Skip `Running` plans:** their files belong to a lane; report them instead of editing.
+- **Only `Status: Done` plans move** to `Done/`; a pending brainstorm (open question, `TBD`) means `Brainstorm`, even
+  when earlier stages are built.
+- **Check every doc statement against the code** (`path:line`); never copy plan text blindly.
+- **Delete a plan only after the docs commit,** and never while it holds knowledge not yet documented.
+- **Prefer no new doc:** a new doc file only after the owner's yes (name, why no doc fits, its 3-5 lines).
+- Docs sweeps over many files go to a Haiku helper; you decide and verify. Commit by pathspec.
+- Read `TODO/README.md` for which docs hold durable knowledge. For git mess (branches, worktrees, stashes) use
+  `ordynator-prepare` instead.
+
+
+## When you need more
+reference/tidy-active-plans.md    # Part Now: fixing header vs body status, Progress and estimates, dead links, the 3-line report
+reference/archive-done-plans.md   # Part Done: which plans move, the archive steps, TIMES.md updates, when to delete, lean docs (what to write, what to leave out)
+
+- Plan format, run rules and stage times: `PLAN_FORMAT.md`, `PLAN_RULES.md`, `TIMES.md` in
+  `${CLAUDE_SKILL_DIR}/../ordynator/`. Blocked items go to `TODO/FOR_YOU.md`.
