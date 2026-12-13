@@ -1,6 +1,6 @@
 # Ordynator
 
-Plan-driven orchestration for Claude Code. Tell it an idea: it brainstorms it with you into a plan, sorts your board,
+Plan-driven orchestration for coding agents, built for Claude Code. Tell it an idea: it brainstorms it with you into a plan, sorts your board,
 runs every ready plan as a parallel background lane within your quota, and folds what got built back into the docs.
 
 ==================================================
@@ -8,44 +8,11 @@ runs every ready plan as a parallel background lane within your quota, and folds
 ## Install: paste this to your agent
 
 ```
-Install the Ordynator plugin for Claude Code from https://github.com/JacekPodanowski/ordynator
-Run: claude plugin marketplace add JacekPodanowski/ordynator
-Then: claude plugin install ordynator@ordynator
-Then set it up in this project with the ordynator-setup skill, and tell me what it created.
+Install Ordynator from https://github.com/JacekPodanowski/ordynator
+Claude Code: claude plugin marketplace add JacekPodanowski/ordynator, then claude plugin install ordynator@ordynator
+Any other agent: copy the repo's skills/ folders to where you load skills from.
+Then run the ordynator-setup skill: adjust it to this environment and tell me what it created.
 ```
-
-Or type it yourself in Claude Code: `/plugin marketplace add JacekPodanowski/ordynator`, then
-`/plugin install ordynator@ordynator`, then "set up the ordynator".
-
-### Other agents (Codex, Gemini CLI, Cursor, Copilot, OpenCode, …)
-
-Every skill is a plain `SKILL.md` in the open [Agent Skills](https://agentskills.io) format, so any agent that reads
-skills can use them. Install with the cross-agent [skills CLI](https://github.com/vercel-labs/skills):
-
-```
-npx skills@latest add JacekPodanowski/ordynator            # pick your agents when asked
-npx skills@latest add JacekPodanowski/ordynator -a codex   # or name one: codex, gemini-cli, cursor, …
-```
-
-Or paste this to your agent:
-
-```
-Install the Agent Skills from https://github.com/JacekPodanowski/ordynator into this project:
-copy every folder under skills/ into the folder where you load skills from, keeping each folder whole.
-Then set up the board with the ordynator-setup skill and tell me what it created.
-```
-
-What works where:
-
-| Part | Claude Code | Other agents |
-|---|---|---|
-| `ordynator-setup`, `-new-idea`, `-prepare`, `-document`, `-for-me`, `md` | full | full |
-| Plan format, board, `QUICK.md`, `FOR_YOU.md` | full | full |
-| `ordynator`, `ordynator-quick` (the run) | parallel background lanes | one plan at a time, in your session |
-| Quota probe and status line | yes | no (Claude-only usage data) |
-
-Elsewhere, `${CLAUDE_SKILL_DIR}/../<skill>/` means the sibling skill folder, and the lane rules from `agents/` apply
-to your own session.
 
 
 ## How it works
@@ -91,12 +58,7 @@ edit one line.
 
 - Git is the one hard need: lanes commit by pathspec and never push; the run pushes the working branch, if there is a
   remote. No repo yet: setup offers to create one.
-- Plans follow `skills/ordynator/PLAN_FORMAT.md` (stars, L2 concept plans, L3 build plans, `QUICK.md`, `FOR_YOU.md`).
-  Run rules: `PLAN_RULES.md`; stage time estimates: `TIMES.md`.
-- Your `CLAUDE.md` holds what is yours: your shell, standing approvals (what agents may do without asking), how you
-  ship. The skills read it and never repeat it. Without it they ask, once, in one batch.
-- As a plugin the skills and agents are namespaced (`ordynator:ordynator-prepare`); the skills know both forms. To
-  install by hand instead, copy `skills/*` to `~/.claude/skills/` and `agents/*` to `~/.claude/agents/`.
+- Plans follow `skills/ordynator/PLAN_FORMAT.md`; run rules: `PLAN_RULES.md`; stage time estimates: `TIMES.md`.
 
 
 ## Quota
