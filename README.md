@@ -81,9 +81,16 @@ your-project/
   `~/.claude/rules/md.md`.
 
 
-## What it assumes
+## It adapts to your environment
 
-- A git repository with `main` as the working branch. Lanes commit by pathspec and never push; the run pushes `main`.
+`ordynator-setup` reads your project before it writes anything: which agent you run, the working branch (`main`,
+`master`, `trunk`, …), whether there is a remote to push to, your shell, test and ship commands. It writes what it
+found as one `Environment` line in your agent file (`CLAUDE.md`, `AGENTS.md`, …), and every Ordynator skill follows
+that line over its defaults. The skills themselves stay untouched, so updates never undo it; your setup changes, you
+edit one line.
+
+- Git is the one hard need: lanes commit by pathspec and never push; the run pushes the working branch, if there is a
+  remote. No repo yet: setup offers to create one.
 - Plans follow `skills/ordynator/PLAN_FORMAT.md` (stars, L2 concept plans, L3 build plans, `QUICK.md`, `FOR_YOU.md`).
   Run rules: `PLAN_RULES.md`; stage time estimates: `TIMES.md`.
 - Your `CLAUDE.md` holds what is yours: your shell, standing approvals (what agents may do without asking), how you

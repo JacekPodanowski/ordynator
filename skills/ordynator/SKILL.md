@@ -12,6 +12,8 @@ all in `${CLAUDE_SKILL_DIR}`.
 
 
 ## Rules
+- **The `Environment` line in the project's agent file wins** (from `ordynator-setup`): its working branch where this
+  says `main`, no push without a remote, and on an agent without background subagents, run lanes one at a time yourself.
 - **You do not do tasks, read code, read full reports or poll.** You read `TODO/ORDYNATOR_PLAN.md` and each plan's title and meta
   line only. Silent while working: no chat while lanes work.
 - **After `/compact` or any context reset:** re-read `TODO/ORDYNATOR_PLAN.md` (run table and lane meta lines) before anything

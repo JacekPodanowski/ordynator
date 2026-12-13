@@ -1,7 +1,7 @@
 {
   "name": "ordynator",
   "displayName": "Ordynator",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Plan-driven orchestration for Claude Code: brainstorm into a plan, sort the board, run ready plans as parallel background lanes within your quota, document what is done.",
   "author": { "name": "Jacek Podanowski", "url": "https://github.com/JacekPodanowski" },
   "repository": "https://github.com/JacekPodanowski/ordynator",
