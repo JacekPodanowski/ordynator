@@ -17,6 +17,36 @@ Then set it up in this project with the ordynator-setup skill, and tell me what 
 Or type it yourself in Claude Code: `/plugin marketplace add JacekPodanowski/ordynator`, then
 `/plugin install ordynator@ordynator`, then "set up the ordynator".
 
+### Other agents (Codex, Gemini CLI, Cursor, Copilot, OpenCode, …)
+
+Every skill is a plain `SKILL.md` in the open [Agent Skills](https://agentskills.io) format, so any agent that reads
+skills can use them. Install with the cross-agent [skills CLI](https://github.com/vercel-labs/skills):
+
+```
+npx skills@latest add JacekPodanowski/ordynator            # pick your agents when asked
+npx skills@latest add JacekPodanowski/ordynator -a codex   # or name one: codex, gemini-cli, cursor, …
+```
+
+Or paste this to your agent:
+
+```
+Install the Agent Skills from https://github.com/JacekPodanowski/ordynator into this project:
+copy every folder under skills/ into the folder where you load skills from, keeping each folder whole.
+Then set up the board with the ordynator-setup skill and tell me what it created.
+```
+
+What works where:
+
+| Part | Claude Code | Other agents |
+|---|---|---|
+| `ordynator-setup`, `-new-idea`, `-prepare`, `-document`, `-for-me`, `md` | full | full |
+| Plan format, board, `QUICK.md`, `FOR_YOU.md` | full | full |
+| `ordynator`, `ordynator-quick` (the run) | parallel background lanes | one plan at a time, in your session |
+| Quota probe and status line | yes | no (Claude-only usage data) |
+
+Elsewhere, `${CLAUDE_SKILL_DIR}/../<skill>/` means the sibling skill folder, and the lane rules from `agents/` apply
+to your own session.
+
 
 ## How it works
 
