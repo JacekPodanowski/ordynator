@@ -35,8 +35,8 @@ ends with everything pushed and a clean check. Paths below are in `${CLAUDE_SKIL
   hold one back for priority or file overlap. Legs of one plan run one after another; `leg-done` starts the next.
 - **A ship to Live runs alone:** a leg marked `ship` starts only when no other lane runs, and nothing starts until it
   reports (other lanes' tests starve it of CPU).
-- **Every launch writes `**Lane:** A2 · agent <agentId>` into the plan's meta line.** A plan still `Running` from a dead
-  run: `scripts/ordynator_tail.py <agentId> --state`; not active → a fresh leg with `Recover:`, never a resume.
+- **Every launch writes `**Lane:** A2 · agent <agentId>` into the plan's meta line.** At the start,
+  `scripts/ordynator_tail.py --killed --repo <repo>` sums up dead lanes; their open legs relaunch fresh with `Recover:`.
 - **On a lane report:** `git log -1` confirms the commit, the cell becomes `done <sha>`, the leg's quota goes into its
   `Legs` cell. One retry for a failed lane, then `Waiting` and a `FOR_YOU.md` row.
 - **Lanes never push.** You push `main` after each finished lane or leg and at the end; rejected → fetch + merge, never
