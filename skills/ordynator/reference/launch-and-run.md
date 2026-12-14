@@ -4,18 +4,23 @@ Which lanes start, the launch prompt, the first-wave table and ETA, what to do o
 retries, what may go on the owner's list, and how commands for the owner are written.
 
 ## Launch
-**Every lane that is Ready with no unmet `Needs`, of any priority** (priority only sets the order; max 5 at once, the
-rest start as slots free), in **one message**, `run_in_background: true`, `subagent_type: ordynator-lane`
-(if that type is not found, use `general-purpose` with prompt prefix "Read the ordynator-lane.md agent file (path in the ordynator SKILL.md) and follow
+**Every lane that is Ready with no unmet `Needs`, of any priority** (priority only sets the order; at most the quota limit at once, max 3 planned, the
+rest start as slots free), in **one message**, `run_in_background: true`, `subagent_type: ordynator-lane` (`ordynator:ordynator-lane` as a plugin; definition
+`agents/ordynator-lane.md` two levels above this skill;
+if that type is not found, use `general-purpose` with prompt prefix "Read the ordynator-lane.md agent file (path above) and follow
 its body as your rules."). Prompt, one line:
-`Lane A. Plan: TODO/Now/SHIP_PLAN.md. Repo: <path>. Other lanes now: B (files …), Q (files …).`
-**Long plans run in legs.** Count the plan's open stages (top-level `- [ ]` items under Stages; an old plan's
-`Task N` counts the same, its sub-checkboxes do not): 1-5 → one lane; more → legs of about 5 (6-10: 2 legs,
-11-15: 3, 16+: 4, split evenly at a stage boundary). The prompt gets `Stages: 1-5.`; each leg is a fresh lane (A1, A2…),
-launched the moment the previous leg reports `leg-done`. Why (measured on 27 real lanes, 2026-12-13): a fresh lane
+`Lane A1. Plan: TODO/Now/SHIP_PLAN.md. Repo: <path>. Stages: 1-2. Other lanes now: B (files …), Q (files …).`
+and the Agent call's `model:` set to the leg's model (`opus`/`sonnet`; effort stays the agent's medium).
+**Plans run in legs.** The plan's `Legs` table (above its Goal) is the order: each leg a fresh lane (A1, A2…) on its
+model, launched the moment the previous leg reports `leg-done`, with no check of your own (the next leg re-runs the
+handover `Verify:` itself; your context stays small for a long run). No `Legs` table: count the open stages
+(top-level `- [ ]` items under Stages; an old plan's `Task N` counts the same): 1-5 → one lane on the meta `Model`;
+more → legs of about 5 split evenly at a stage boundary. Why (measured on 27 real lanes, 2026-12-13): a fresh lane
 starts at 60-100k context, a long one drags 250-430k through every turn; splitting the long ones cut their cost 21-29%,
 re-reads included.
-Set the plan's status to `Running` + `lane: A` and the table cell to `running`; commit those cells by pathspec.
+Set the plan's status to `Running`, its meta line's `**Lane:** A2 · agent <agentId>` (the id the Agent call returns)
+and the table cell to `running`; commit those cells by pathspec. The agent id is how a later Ordynator finds the lane
+if this run dies (`## Recovering a dead run` below).
 Lane Q (QUICK) may influence other plans: `prepare` already reviewed it (`ordynator-prepare/reference/quick-inbox.md`, step 9); if QUICK.md changed since `Prepared:`, re-review before launching Q. Q uses the same agent; its plan is `TODO/QUICK.md` and it ticks only its own items.
 First wave: show only a real markdown table written directly in the chat (NOT inside a code block, with a header
 separator row, so it renders as a table), then one ETA line:
@@ -32,9 +37,16 @@ ETA: ~40m (longest running lane; lanes with `Needs` add their own time after the
 ETA = the longest chain (a lane plus the lanes that `Needs` it). Lanes run in parallel, never added by priority level.
 
 ## While running
-No polling, no chat. On a lane report: `git log -1` to check the commit exists, set the cell to `done <sha>`
-(`partly`/`stopped` as reported; `leg-done` → launch the next leg), launch what became ready. Any lane whose `Needs` is now done starts at once, whatever its
-priority; waiting plans (brainstorm/owner) block nothing.
+No polling, no chat. On a lane report: `git log -1` to check the commit exists, set the cell to `done <sha>`, push
+`main`, and append ` · 5h a→b% · Nm` to the `1 · done` the lane wrote in the plan's Legs cell (the 5h quota at the
+leg's launch and now, from `~/.claude/ordynator_usage.json` with no extra reading; the minutes it ran; `alone` if no
+other lane ran meanwhile; `TIMES.md` is calibrated from these), committed by pathspec
+(`partly`/`stopped` as reported; `leg-done` → launch the next leg), launch what became ready (a quota reading first).
+Any lane whose `Needs` is now done starts at once, whatever its priority; waiting plans (brainstorm/owner) block nothing.
+- **USER lanes** (the owner's order mid-run): add a row `USER1 | <what> | high | <model> | — | ~time | running`, launch
+  with the prompt `Lane USER1. Task: <the owner's words, verbatim>. Repo: <path>. Other lanes now: …` (a plan path
+  instead when the work has one), on Sonnet unless the work needs Opus (`PLAN_RULES.md` §1). Its report is handled
+  like any lane's.
 - **"How is it going?"**: read the meta line of each running plan; answer one real markdown table (not in a code block): Lane, Plan, Stages left, ~Time left. Nothing else.
 - **Collisions** are settled by the lanes (rule: first holder keeps the file; the owner's own session always keeps it). `partly`
   because of waiting → relaunch after the other lane is done.
@@ -50,6 +62,18 @@ priority; waiting plans (brainstorm/owner) block nothing.
   *blocker* (e.g. "unpause Docker Desktop"), never the test commands.
 - **Commands for the owner match their shell** (your CLAUDE.md says which). Each command is a
   full path or starts from the repo root, one code block per command, tested to parse.
+
+## Recovering a dead run
+A new Ordynator finds plans still `Running` with an agent id that is not one of its own (an earlier run hit the limit
+or was closed). For each: `python <ordynator skill>/scripts/ordynator_tail.py <agentId> --state` (one line):
+- `active Nm ago` → another session still runs it: leave it.
+- `killed: usage_limit_reached …`, `stopped without a report` or the transcript is gone → relaunch that leg as a fresh
+  lane, its prompt ending `Recover: python "<ordynator skill>/scripts/ordynator_tail.py" <agentId>` (full path): the
+  lane reads the tail itself and finishes the dead lane's uncommitted work first. Not counted as the retry.
+- `finished: STATUS …` → handle it as a normal report.
+
+Don't resume the old agent or the old Ordynator session — its context is cold, so its first turn re-buys 70-250k at
+cache-write price and every later turn drags it — instead a fresh lane picks up from the plan, git and the tail.
 
 ## Finished lanes
 - When a lane finishes its plan it sets the plan `Done` (`PLAN_FORMAT.md`). The `ORDYNATOR_PLAN.md` row says `done <sha>`.

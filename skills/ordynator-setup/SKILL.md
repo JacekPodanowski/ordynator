@@ -6,7 +6,9 @@ model: haiku
 
 # Ordynator setup
 
-1. **Look first.** Does `TODO/` exist? A legacy root `TODO.md`, `Now/`, or an old `TODO/PLAN.md` (`git mv` it to
+1. **Look first.** A folder whose `___NORTH_STAR___.md` has a `## ROADMAP` and no `TODO/` is already set up (North Star
+   mode, `ordynator/PLAN_RULES.md` §6): never create `TODO/`, a project star or an agent-file block there; set up
+   each project inside its own folder. Does `TODO/` exist? A legacy root `TODO.md`, `Now/`, or an old `TODO/PLAN.md` (`git mv` it to
    `TODO/ORDYNATOR_PLAN.md`)? Never lose or rewrite existing tasks: move them (keep text, ids, links) and list what you moved.
 2. **Read the environment** from the repo and your own session; never guess, ask only what you cannot read, one batch:
    - **Agent:** Claude Code (background subagents: parallel lanes) or another agent (one plan at a time, in-session).

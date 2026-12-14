@@ -11,6 +11,8 @@ the run command. Work in the repo the session started in; its `TODO/` is the boa
 
 
 ## Rules
+- **North Star mode** (the folder of a `___NORTH_STAR___.md` with a `## ROADMAP`, no `TODO/`): prepare is the inline
+  step of `PLAN_RULES.md` §6 (git cleanup per repo on the roadmap, tags fixed to the truth); no file is written.
 - **You sort the work; you never build it,** and never rewrite a plan's content.
 - **Read `${CLAUDE_SKILL_DIR}/../ordynator/PLAN_RULES.md` first** (plans, the run table, quick notes; it wins over anything
   remembered). Plan format: `PLAN_FORMAT.md`, times: `TIMES.md`, both next to it.

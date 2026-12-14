@@ -6,7 +6,9 @@ model: sonnet
 
 # Ordynator for-me
 
-Goal: the list the owner sees is as short as possible. Read `TODO/FOR_YOU.md` (project) and fix it in place.
+Goal: the list the owner sees is as short as possible. Read `TODO/FOR_YOU.md` (project) and fix it in place. In the
+folder of a `___NORTH_STAR___.md` with a `## ROADMAP` (no `TODO/`), the list is its `→ <owner>:` lines: same steps,
+fixed in the North Star (`ordynator/PLAN_RULES.md` §6).
 
 1. **Retry every item yourself** (and per the autonomy rules in your CLAUDE.md, if any): try at least two routes (an API, a CLI, an existing
    token, a script, another path). Stay inside the fences: no `.env` reading, no secrets through chat, no GitHub Actions

@@ -11,6 +11,9 @@ active plans.
 
 
 ## Rules
+- **North Star mode** (the folder of a `___NORTH_STAR___.md` with a `## ROADMAP`, no `TODO/`): the plans are the root
+  plans next to it; lasting behaviour goes into the docs of the repo the plan built in, then the plan is removed, its
+  roadmap item deleted and its North Star subtask ticked (`ordynator/PLAN_RULES.md` §6).
 - **Scope first:** cleanup has two parts. **Now** tidies the active plans in `TODO/Now/` (and `Future/`) and never moves
   or archives anything; **Done** archives finished plans and never edits active plans, except dead links to a moved
   plan; or **both**. If the owner's words name the scope ("clean the Now plans", "archive the done ones", "everything"), use

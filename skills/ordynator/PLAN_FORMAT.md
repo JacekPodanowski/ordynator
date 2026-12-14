@@ -42,8 +42,9 @@ Part of: __PROJECT_STAR__.md · Touches: <systems or files>
   `Waiting` blocked on a `FOR_YOU.md` item · `Ready` no open question, at least one stage · `Running` set by ordynator
   at launch · `Done` set by the executor.
 - **Priority:** `High`, `Medium` or `Low`; `?` if unknown (prepare asks).
-- **Model:** `Opus` architecture, system design, project stars, L2 brainstorms, skills and rules · `Sonnet` the default builder (L3,
-  implementation, audits that need judgment) · `Haiku` quick research, large simple sweeps, mechanical formatting.
+- **Lane:** written by Ordynator at each launch, `**Lane:** A2 · agent <agentId>`: which lane runs it and the agent id
+  a later run recovers it by. Lanes leave it as it is.
+- **Model:** the plan's main model; the `Legs` table (below) decides per leg. Which model fits: `PLAN_RULES.md` §1.
 
 ## Stages
 
@@ -58,9 +59,20 @@ Verify: `node --test TOOLS/docs` passes; INDEX.md lists Checked dates.
 ```
 
 - `Files` lists exact paths, so lanes can check for overlap. `Verify:` is a check anyone can run.
-- **Size:** a stage is one tested, committed step (~15-60m). More than 5 stages run as lanes of ~5 each, so stages 5,
-  10, 15 should leave a stable state a fresh agent can pick up from the plan alone.
+- **Size:** a stage is one tested, committed step (~15-60m). Every leg's last stage leaves a stable state a fresh
+  agent can pick up from the plan alone.
 - Times come from `TIMES.md`; a plan's time is the sum of its stages, never "a day".
+- **Legs table** under the meta lines, above `## 1 · Goal` (L2 and L3), so the plan's shape shows at a glance;
+  written by `new-idea`, run by Ordynator as written. Each leg is a fresh lane on one model, legs of one plan run one after another (rules: `PLAN_RULES.md` §1):
+
+  | Leg | Stages | Model | Est | Why |
+  |---|---|---|---|---|
+  | 1 | 1-2 | Opus | ~1h15m | the push bug: tangled, failed before |
+  | 2 | 4-8 | Sonnet | ~5h | clear building from the plan |
+
+  Owner stages (a phone check) sit in no leg. A plan without the table runs as one lane on its meta `Model` (legs of
+  ~5 when longer). The lane that finishes a leg writes `done` in its Leg cell (`1 · done`). A leg whose stages ship to
+  Live has `Sonnet · ship` in its Model cell: it runs alone (`PLAN_RULES.md` §4).
 - **A done stage collapses:** its heading gets `· done <sha> · took 12m`, and its steps, description and the story of
   how it was built are replaced by 1-2 lines of how it works now. Git keeps the rest; a long done section is noise.
 
@@ -75,6 +87,10 @@ L2 plan to give every client site a blog its owner can write from the phone, wit
 
 **Status:** Brainstorm · **Priority:** High · **Model:** Opus
 Part of: __PROJECT_STAR__.md · Touches: BACKEND/api/blog, the editor, the blog-writer skill
+
+| Leg | Stages | Model | Est | Why |
+|---|---|---|---|---|
+| 1 | 1-3 | Sonnet | ~1h30m | data model, API, editor panel from the plan |
 
 
 ## 1 · Goal
@@ -124,7 +140,9 @@ BACKEND/api/
 
 ## North Star (`___NORTH_STAR___.md`, L0)
 
-Header without a meta line, then `> **Scope & Rules:**`. `## Landscape Overview`: one bold group label per initiative
+Header without a meta line, then `> **Scope & Rules:**`. Either `## ROADMAP` (numbered items in the order of work,
+each `**Name** · <tag> · <plan path>` and an optional `→ <owner>: <what>` line; it is the board of the North Star mode,
+`PLAN_RULES.md` §6) or the older `## Landscape Overview`: one bold group label per initiative
 (`**[CURRENT] Launch the shop** — section 1`) with its short bullets, a blank line above each group. Then a numbered
 section per initiative: a goal sentence, `Reference:` and 2-5 subtask checkboxes. At the end `## UP NEXT`,
 `## QUICK TASKS` (no checkboxes: delete when done) and `## BACKLOG / IDEAS`.

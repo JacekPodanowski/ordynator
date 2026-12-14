@@ -11,6 +11,9 @@ builder can run without asking them again.
 
 
 ## Rules
+- **North Star mode** (the folder of a `___NORTH_STAR___.md` with a `## ROADMAP`, no `TODO/`): a plan for one project
+  goes to that project's `TODO/Now/`; a cross-project plan is a root plan next to the North Star. Either way add or
+  update its roadmap item (tag and place in the order, `ordynator/PLAN_RULES.md` §6).
 - **The request names a solution; find the problem behind it.** You are the owner's advisor, not a note-taker: if their solution
   is wrong or the best move is to build nothing, say so with the reason in a line.
 - **Never load `superpowers:brainstorming`:** its one-question-at-a-time and "describe it to me" parts do not fit this flow.

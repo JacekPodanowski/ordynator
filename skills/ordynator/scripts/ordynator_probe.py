@@ -1,16 +1,31 @@
-"""Reads the current 5h / weekly usage with one tiny Haiku call (`claude -p`, stream-json rate_limit_event)
-and writes ~/.claude/ordynator_usage.json in the same format as ordynator_usage.py. Prints one line.
-Usage: python <ordynator skill>/scripts/ordynator_probe.py   (takes ~5-10 s; on any error prints 'unknown' and leaves the file alone)"""
+"""Quota probe and watch for Ordynator.
+
+  python ordynator_probe.py                          one reading: `5h 41% (resets in 2h 10m) · week 9% (...) · limit none`
+  python ordynator_probe.py --watch --running N --target M
+        run with run_in_background; checks every 5 min and stays silent while nothing needs doing; exits with one
+        line (the reading + a verdict) when the lane limit drops below N (stop lanes) or rises above N while N < M
+        (launch more, e.g. after the 5h reset). Ends by itself after 5h10m.
+
+The reading comes from ~/.claude/ordynator_usage.json when it is under 4 min old (the status line writes it for free),
+otherwise from one tiny Haiku call (`claude -p`, stream-json rate_limit_event, ~5-10 s), which refreshes the file.
+Lane limit (reference/quota.md): 5h <70% none · 70-80% 2 · 80-90% 1 · >=90% 0; week <80% none · 80-90% 1 · >=90% 0;
+the lower wins; unknown never throttles. 'none' = no quota cap: Ordynator's own caps (3 planned, 5 with USER) hold."""
 import json, os, subprocess, sys, tempfile, time
 
-def main():
+PATH = os.path.join(os.path.expanduser("~"), ".claude", "ordynator_usage.json")
+FRESH_S, EVERY_S, LIFE_S = 240, 300, 5 * 3600 + 600
+NONE = 99
+
+
+def probe():
     try:
         r = subprocess.run(
             ["claude", "-p", "ok", "--model", "haiku", "--output-format", "stream-json",
              "--verbose", "--no-session-persistence"],
-            capture_output=True, text=True, encoding="utf-8", timeout=90, cwd=tempfile.gettempdir(), shell=(os.name == "nt"))
+            capture_output=True, text=True, encoding="utf-8", timeout=90, cwd=tempfile.gettempdir(),
+            shell=(os.name == "nt"))
     except Exception:
-        print("unknown"); return
+        return None
     win = None
     for line in r.stdout.splitlines():
         try:
@@ -22,27 +37,86 @@ def main():
             if w:
                 win = w
     if not win:
-        print("unknown"); return
+        return None
+
     def conv(k):
         v = win.get(k)
         if not isinstance(v, dict) or v.get("utilization") is None:
             return None
         return {"used_percentage": round(v["utilization"] * 100, 1), "resets_at": v.get("resetsAt")}
     out = {"five_hour": conv("five_hour"), "seven_day": conv("seven_day"), "written_at": int(time.time())}
-    path = os.path.join(os.path.expanduser("~"), ".claude", "ordynator_usage.json")
-    tmp = path + ".tmp"
+    tmp = PATH + ".tmp"
     with open(tmp, "w", encoding="utf-8") as f:
         json.dump(out, f)
-    os.replace(tmp, path)
-    p = lambda k: "?" if not out[k] else f"{out[k]['used_percentage']}%"
-    def left(k):
-        r = (out[k] or {}).get("resets_at")
-        if not r:
-            return ""
-        m = max(0, int(r - time.time())) // 60
-        return f" (resets in {m // 60}h {m % 60:02d}m)" if m >= 60 else f" (resets in {m}m)"
-    print(f"5h {p('five_hour')}{left('five_hour')} · week {p('seven_day')}{left('seven_day')}")
+    os.replace(tmp, PATH)
+    return out
+
+
+def usage():
+    try:
+        with open(PATH, encoding="utf-8") as f:
+            u = json.load(f)
+        if time.time() - u.get("written_at", 0) < FRESH_S and (u.get("five_hour") or u.get("seven_day")):
+            return u
+    except Exception:
+        pass
+    return probe()
+
+
+def pct(u, k):
+    v = (u or {}).get(k)
+    return v.get("used_percentage") if isinstance(v, dict) else None
+
+
+def limit(u):
+    """The most lanes the quota allows (NONE = no quota cap)."""
+    lim = NONE
+    f, w = pct(u, "five_hour"), pct(u, "seven_day")
+    if f is not None:
+        lim = min(lim, 0 if f >= 90 else 1 if f >= 80 else 2 if f >= 70 else NONE)
+    if w is not None:
+        lim = min(lim, 0 if w >= 90 else 1 if w >= 80 else NONE)
+    return lim
+
+
+def line(u):
+    if not u:
+        return "unknown · limit none"
+
+    def part(k, name):
+        v = u.get(k)
+        if not isinstance(v, dict) or v.get("used_percentage") is None:
+            return f"{name} ?"
+        s, r = f"{name} {v['used_percentage']}%", v.get("resets_at")
+        if r:
+            m = max(0, int(r - time.time())) // 60
+            s += f" (resets in {m // 60}h {m % 60:02d}m)" if m >= 60 else f" (resets in {m}m)"
+        return s
+    lim = limit(u)
+    return f"{part('five_hour', '5h')} · {part('seven_day', 'week')} · limit {'none' if lim == NONE else lim}"
+
+
+def watch(running, target):
+    assert running >= 0 and target >= 0, "--running and --target must be numbers >= 0"
+    end = time.time() + LIFE_S
+    while time.time() < end:
+        u = usage()
+        lim = limit(u)
+        if u and lim < running:
+            print(f"{line(u)} · STOP {running - lim} lane(s): {running} running, limit {lim}")
+            return
+        if u and running < target and lim > running:
+            print(f"{line(u)} · LAUNCH up to {min(lim, target) - running} lane(s)")
+            return
+        time.sleep(EVERY_S)
+    print(f"{line(usage())} · watch ended after 5h10m: start a new one if lanes still run")
+
 
 if __name__ == "__main__":
     sys.stdout.reconfigure(encoding="utf-8")
-    main()
+    a = sys.argv[1:]
+    if "--watch" in a:
+        num = lambda k: int(a[a.index(k) + 1]) if k in a else 0
+        watch(num("--running"), num("--target"))
+    else:
+        print(line(usage()))

@@ -8,10 +8,15 @@ Only after they agree with the problem and the direction. Write an L2 plan per `
 make it a failure even if it works), `2 · Today` (the `Systems it touches` list from step 6, systems it touches), `3 · Decisions` (their answers
 and your calls, your calls marked "my call"), `4 · Risks`, `5 · Open Questions`, `6 · Stages` and `7 · Done When`; `Linked plans`
 if any. Stages carry `Model`, time (from TIMES.md), `Needs`, exact `Files` and `Verify:`.
+**Then the `Legs` table** under the meta lines, above the Goal (`PLAN_FORMAT.md`): give each stage its model by
+`PLAN_RULES.md` §1, group back-to-back stages of one model into legs, then optimise: fold any switch under ~30m into
+the neighbouring leg, put the design work in one early leg, keep each leg ≤ ~5 stages and ending stable. A short
+one-model plan is one row. The `Why` cell says in a few words why that model (tangled, must look great, clear build).
+The meta `Model` is the model of the biggest leg.
 Turn every owner note into stages or Decisions lines (keep their key words verbatim, PLAN_RULES "Owner notes"), then delete the note.
 Only part ready: split into two plans. Few tests: only the one or two that guard a real risk.
 
-**Model per task: switch only when it really pays off.** A task inherits the lane's model (usually Sonnet). Give a task
+**Haiku helpers: only when it really pays off.** A task inherits its leg's model. Give a task
 a cold Haiku helper only when its work is big and simple **and** needs little context the lane already holds (a sweep
 over many files, an index, a long test or screenshot run, about 15 minutes or more). Never for a short task that follows
 the lane's own work: the cold model must re-read everything and ends up costing more. *Example (BLOG_MODULE,

@@ -54,7 +54,7 @@ summary ("<plan> has no L3 yet", "no project star yet"); never write either here
    "Collisions"); `Needs:` only for a real
    dependency on another lane's output, never for shared files. Lane
    letters A, B, C… per plan in order; Q for all ready quick items of one priority.
-11. **Write `TODO/ORDYNATOR_PLAN.md`** (replace an old-format file wholesale; keep nothing but the table; an unsorted `?` priority counts as waiting for the owner in the intro counts) per PLAN_RULES §4 (the run table): the `Prepared:` line (date + short sha of HEAD) and the table. Order:
+11. **Write `TODO/ORDYNATOR_PLAN.md`** (replace an old-format file wholesale; keep nothing but the table; an unsorted `?` priority counts as waiting for the owner in the intro counts) per PLAN_RULES §4 (the run table; one row per open leg of a plan's `Legs` table, its model in the Model column): the `Prepared:` line (date + short sha of HEAD) and the table. Order:
    priority, dependencies, shortest first. Waiting plans get lane `—` and their status.
 12. **Commit** `TODO/` by pathspec (`git commit -m "TODO: prepare run table" -- <files>`). The `Prepared:` sha is HEAD
     *before* this commit; the run checks `git log <sha>..HEAD -- TODO/ ':!TODO/ORDYNATOR_PLAN.md'` for later plan changes.

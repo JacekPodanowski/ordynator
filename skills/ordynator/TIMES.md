@@ -11,5 +11,8 @@
 
 Calibrated 2026-11-23 on ~80 finished tasks: real times were about 70% of the old estimates (feature and big rows lowered).
 Rule: a whole plan is the sum of its tasks. Never "a day" or "a few days".
+**Quota per hour (Opus / Sonnet):** not measured yet. Each plan's `Legs` table gets `· 5h a→b%` in a finished
+leg's cell (Ordynator writes it); once ~10 legs ran alone, `ordynator-document` writes the median % of the 5h window per hour for each model here,
+and `new-idea` adds a `Usage` column to the `Legs` table from it.
 The executors' `took Xm` notes are read by `ordynator-document`, which changes a cell only when real times differ
 clearly (more than about 30%).

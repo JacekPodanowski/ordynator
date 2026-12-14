@@ -7,43 +7,50 @@ model: sonnet
 # Ordynator: the run
 
 Runs the prepared plans of one project (the repo the session started in) as background lanes, within the quota, and
-ends with everything pushed and a clean check. Run rules: `PLAN_RULES.md`, plan format: `PLAN_FORMAT.md`, times: `TIMES.md`,
-all in `${CLAUDE_SKILL_DIR}`.
+ends with everything pushed and a clean check. Paths below are in `${CLAUDE_SKILL_DIR}`.
 
 
 ## Rules
-- **The `Environment` line in the project's agent file wins** (from `ordynator-setup`): its working branch where this
-  says `main`, no push without a remote, and on an agent without background subagents, run lanes one at a time yourself.
-- **You do not do tasks, read code, read full reports or poll.** You read `TODO/ORDYNATOR_PLAN.md` and each plan's title and meta
-  line only. Silent while working: no chat while lanes work.
-- **After `/compact` or any context reset:** re-read `TODO/ORDYNATOR_PLAN.md` (run table and lane meta lines) before anything
-  else.
-- **Start:** `git fetch`; clean tree → `git pull --ff-only` (never stash/reset). Tree dirty: fetch only, say so in one
-  line.
-- **Prepared check:** `ORDYNATOR_PLAN.md` needs a `Prepared: <date> <sha>` line and `git log <sha>..HEAD -- TODO/ ':!TODO/ORDYNATOR_PLAN.md'`
-  must be empty. Holds → go solo (unattended: the `yolo` skill in solo mode if you have one), launch, no questions. Not → run `ordynator-prepare` inline, show its
-  short intro ("3 wait for brainstorm, 2 for you, 5 are ready. Start?"), after a yes go solo.
-- **Probe the quota before every launch** (`python "${CLAUDE_SKILL_DIR}/scripts/ordynator_probe.py"`): at the start and after every
-  lane report; the latest probe decides how many lanes run (max 5). Unknown quota is never a reason to hold a lane back.
+- **Two modes, picked by where you start, never asked:** the folder has `TODO/` → **project mode**. No `TODO/` but a
+  `___NORTH_STAR___.md` with a `## ROADMAP` → **North Star mode**: one Ordynator over every repo, its roadmap tags are
+  the run table (`PLAN_RULES.md` §6 replaces every `ORDYNATOR_PLAN.md` and `FOR_YOU.md` step). Neither →
+  `ordynator-setup`. Name the mode in your first line.
+- **The `Environment` line in the project's agent file wins** (branch, remote, background subagents).
+- **You never do tasks (not even small ones), read code or full reports, re-check lanes, or poll:** you run for hours,
+  your context is the run's lifeline. Read `TODO/ORDYNATOR_PLAN.md` and plans' title and meta line only. No chat while
+  lanes work. After `/compact`: re-read `TODO/ORDYNATOR_PLAN.md` first.
+- **Start:** `git fetch`; clean tree → `git pull --ff-only`, dirty: fetch only, say so.
+- **Prepared check:** a `Prepared: <date> <sha>` line and an empty
+  `git log <sha>..HEAD -- TODO/ ':!TODO/ORDYNATOR_PLAN.md'` → go solo (the `yolo` skill in solo mode if you have one),
+  launch, no questions. Else run `ordynator-prepare` inline, show its short intro, after a yes go solo.
+- **Quota (`reference/quota.md`):** a reading (`scripts/ordynator_probe.py`) right before every launch, plus one
+  background `--watch` that checks every 5 minutes and wakes you only to stop or launch. 5h ≥ 70%: max 2 lanes, ≥ 80%:
+  1, ≥ 90%: soft stop; every lane counts. Over the limit, stop the lowest lane in plan order first, so important plans
+  finish whole. Unknown quota never holds a lane back.
+- **Max 3 planned lanes. USER lanes only on the owner's order in the chat:** work they add mid-run becomes lane
+  `USER1`, `USER2`… (description `USER lane USER1: <what>`), up to 5 lanes in all, within the quota. Never a 4th
+  lane for anything else, never the work yourself.
 - **Launch every Ready lane with no unmet `Needs`, of any priority,** in one message, `run_in_background: true`,
-  `subagent_type: ordynator-lane` (`ordynator:ordynator-lane` when installed as a plugin; definition: `${CLAUDE_SKILL_DIR}/../../agents/ordynator-lane.md`); never launch a non-Ready plan, never hold a ready lane back for priority or file
-  overlap (lanes settle collisions themselves).
-- **A plan with 6+ open stages runs in legs of ~5,** each a fresh lane (`reference/launch-and-run.md`).
-- **Over the limit, stop lanes one by one, smoothly:** never kill an agent mid-edit.
-- **On a lane report:** `git log -1` to check the commit exists before marking the cell `done <sha>`.
-- **One retry** for a failed lane, then `Waiting` and a `FOR_YOU.md` row.
-- **The owner's list holds only** a login, a secret, a paid/legal consent, a real decision or a look with their own eyes;
-  never tests, builds, restarts or "run these commands".
-- **Lanes never push.** You push `main` after each finished lane and at the end; rejected → fetch + merge, never
+  `subagent_type: ordynator-lane`, `model:` the leg's model (`reference/launch-and-run.md`). Never a non-Ready plan; never
+  hold one back for priority or file overlap. Legs of one plan run one after another; `leg-done` starts the next.
+- **A ship to Live runs alone:** a leg marked `ship` starts only when no other lane runs, and nothing starts until it
+  reports (other lanes' tests starve it of CPU).
+- **Every launch writes `**Lane:** A2 · agent <agentId>` into the plan's meta line.** A plan still `Running` from a dead
+  run: `scripts/ordynator_tail.py <agentId> --state`; not active → a fresh leg with `Recover:`, never a resume.
+- **On a lane report:** `git log -1` confirms the commit, the cell becomes `done <sha>`, the leg's quota goes into its
+  `Legs` cell. One retry for a failed lane, then `Waiting` and a `FOR_YOU.md` row.
+- **Lanes never push.** You push `main` after each finished lane or leg and at the end; rejected → fetch + merge, never
   rebase or force. Ship once at the end, only if the standing yes covers it.
-- **End check before the final message:** clean status, `main` only, one worktree, no stash.
+- **End check before the final message:** clean status, `main` only, one worktree, no stash, the watch stopped.
 
 
 ## When you need more
-reference/quota.md            # the probe and its file, 5h and weekly lane limits, a per-run cap, stopping lanes smoothly, soft stop, the reset timer
-reference/launch-and-run.md   # the launch prompt and fallback agent type, lane Q, the first-wave table and ETA, lane reports, "how is it going?", collisions, retries, what goes on the owner's list, commands for the owner
-reference/push-and-end.md     # pushing and a rejected push, GitHub Actions check, the ship step, the end check, the final message and the owner's scripts
-PLAN_RULES.md                 # sizing, linked plans, READY, the TODO/ORDYNATOR_PLAN.md run table, quota summary (lanes read this path)
-PLAN_FORMAT.md                # plans L0-L3, meta line, statuses, stages; TODO/QUICK.md and FOR_YOU.md layouts
-TIMES.md                      # stage time estimates (lanes read this path)
-scripts/ordynator_probe.py    # quota probe: writes ~/.claude/ordynator_usage.json
+reference/quota.md            # the reading, lane limits, the 5-min watch, stopping by priority, soft stop, reset
+reference/development.md      # only for changing this skill: measured numbers and past decisions
+reference/launch-and-run.md   # launch prompt, lane Q and USER lanes, first-wave table, reports, recovery, retries, the owner's list
+reference/push-and-end.md     # pushing, Actions check, the ship step, end check, final message
+PLAN_RULES.md                 # sizing, linked plans, READY, the run table, quota summary
+PLAN_FORMAT.md                # plans L0-L3, meta line, stages, Legs; QUICK.md and FOR_YOU.md
+TIMES.md                      # stage time estimates
+scripts/ordynator_probe.py    # quota reading and --watch
+scripts/ordynator_tail.py     # where a dead lane stopped, by agent id

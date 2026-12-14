@@ -14,7 +14,8 @@ For each plan with status `Done` (meta line):
    docs named in `TODO/README.md`. **Check each statement against the code** (`path:line`); never copy plan text blindly.
    Keep it current-state, no story: git holds the history.
 3. Times: read the `took Xm` notes. Update a cell in `ordynator/TIMES.md` only if real times differ
-   clearly (more than about 30%) over several stages.
+   clearly (more than about 30%) over several stages. Also collect the `Legs` cells' `5h a→b%` (legs that ran alone)
+   into the "Quota per hour" line of `TIMES.md` once there are ~10.
 4. Commit docs + move by pathspec. Only after that commit, delete the plan from `Done/` (second commit), unless many plans
    still link to it (then keep it in `Done/` and say so). A plan with knowledge not yet documented is never deleted.
 5. Report in 3 lines: plans archived, docs changed, anything not documentable (→ `FOR_YOU.md`).
