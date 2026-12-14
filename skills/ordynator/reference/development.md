@@ -97,3 +97,7 @@ Simulated as two lanes split at half, including the second lane's fresh startup 
 - **Checking the quota after each lane report:** a lane report says nothing new about the quota; 4 lanes ran 18 minutes
   past a 79% reading with no report and died. Replaced by a reading before each launch plus the 5-minute watch.
 - **Extra lanes for "something unexpected":** led to 4-5 lanes in a run; only the owner's order opens a 4th lane now.
+- **Owner's review of outside ideas (2026-12-14, from a search of other orchestrators: Superpowers, claude-squad,
+  ccusage, task-master):** no per-leg review agent (lanes verify their own work); no burn-rate forecast for now (the
+  5-min watch covers it; revisit with the per-leg quota data); no worktree per lane (more merges, rare collisions);
+  the Ordynator keeps the default 1-hour cache of the main session.

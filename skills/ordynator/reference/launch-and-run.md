@@ -64,8 +64,12 @@ Any lane whose `Needs` is now done starts at once, whatever its priority; waitin
   full path or starts from the repo root, one code block per command, tested to parse.
 
 ## Recovering a dead run
-A new Ordynator finds plans still `Running` with an agent id that is not one of its own (an earlier run hit the limit
-or was closed). For each: `python <ordynator skill>/scripts/ordynator_tail.py <agentId> --state` (one line):
+The script only reads and sums up; a dead lane is never resumed, a fresh lane takes over its leg.
+**At the start of every run**, one summary of the lanes that died without a report in the last 48 h:
+`python <ordynator skill>/scripts/ordynator_tail.py --killed --repo <repo root>` (project mode: only this repo's lanes;
+North Star mode: no `--repo`, every repo). Per line: agent id, lane and plan, why it died, uncommitted files. A plan
+from it that is not `Done` relaunches its open leg as below; one already finished by a later lane is skipped.
+**A plan still `Running`** with an agent id not of this run: `ordynator_tail.py <agentId> --state` (one line):
 - `active Nm ago` → another session still runs it: leave it.
 - `killed: usage_limit_reached …`, `stopped without a report` or the transcript is gone → relaunch that leg as a fresh
   lane, its prompt ending `Recover: python "<ordynator skill>/scripts/ordynator_tail.py" <agentId>` (full path): the
