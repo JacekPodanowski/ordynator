@@ -1,6 +1,6 @@
 ---
 name: ordynator-new-idea
-description: "Use for any brainstorm, new idea or design session: turns the owner's message, notes or a linked doc into a READY plan in TODO/Now/ or TODO/Future/. Finds the core problem, picks the simplest solution that ends it, lists every existing system the change touches. Our own brainstorming skill; never load superpowers:brainstorming. Triggers: \"new idea\", \"new plan\", \"brainstorm\", \"design session\", \"turn these notes into a plan\", \"I have an idea\", \"let's design\", \"plan this\", \"turn my notes into a plan\", \"let's think about\""
+description: "Use for any brainstorm, new idea or design session: turns the owner's message, notes or a linked doc into a READY plan in TODO/Now/ or TODO/Future/. Finds the core problem, picks the simplest solution that ends it, lists every existing system the change touches. Our own brainstorming skill; never load superpowers:brainstorming. Never turns a message away for holding several ideas: it splits them itself into linked plans. Triggers: \"new idea\", \"new plan\", \"brainstorm\", \"design session\", \"turn these notes into a plan\", \"I have an idea\", \"let's design\", \"plan this\", \"turn my notes into a plan\", \"let's think about\""
 model: opus
 ---
 
@@ -20,8 +20,9 @@ builder can run without asking them again.
 - **Best = ends the core problem, works the best, fewest moving parts.** "Do nothing" and "a one-line change" are
   always on the table; no temporary fixes.
 - **Size it first:** a quick clear task → just do it; a small change → agree the direction in chat, then build; a
-  project → the full flow, ending in a plan. Several problems → one plan each, linked.
-- **Edit the plan that already owns the area; do not breed plans.** Look in `TODO/Now/` and `TODO/Future/` first.
+  project → the full flow, ending in a plan. Several problems in one message → split them yourself, one plan each, linked; never send the owner elsewhere.
+- **Edit the plan that already owns the area; do not breed plans.** Look in `TODO/Now/` and `TODO/Future/` first. A new
+  plan that replaces an old one takes over only what it needs and deletes the old plan (`reference/sizing.md`).
 - **Nothing gets built during the brainstorm:** reading, recon and a throwaway test are fine; product code waits for
   their yes.
 - **Never ask what is already answered** (the project `CLAUDE.md`, `TODO/README.md`, related plans' `Decided`).

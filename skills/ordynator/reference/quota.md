@@ -27,10 +27,12 @@ that window, kept in the session, never written into this skill; it ends with th
 ## When to read it
 - **Right before every launch** (a first wave, a next leg, a relaunch, a USER lane): one reading decides how many start.
   Not after a lane report as such: the next launch reads it anyway.
-- **Every 5 minutes while lanes run, by the watch.** After each launch or stop, (re)start it with `run_in_background`:
-  `python <ordynator skill>/scripts/ordynator_probe.py --watch --running <lanes running> --target <lanes you want>`.
-  It stays silent while nothing needs doing and ends with one line only when you must act: `STOP n` or `LAUNCH up to
-  n`. `--target` = the lanes you would run with no quota cap (ready lanes up to 3, plus USER lanes). Keep exactly one: stop the old watch (`TaskStop`) before starting a new one, and at the end of the run.
+- **Every 5 minutes while lanes run, by the watch.** Start it once, right after the first launch, with
+  `run_in_background`: `python <ordynator skill>/scripts/ordynator_probe.py --watch`. It counts the running lanes
+  itself each time (every `ordynator-lane` transcript with no report, not killed, written in the last 30 min, in any
+  repo or session: the quota is one pool), so launches and finished lanes need no restart. It stays silent while
+  nothing needs doing and ends with one line only when you must act: `STOP n` (then start a new one after the stops),
+  or after 5h10m. Keep exactly one; stop it (`TaskStop`) at the end of the run.
   Don't use a timer or ScheduleWakeup instead — the watch wakes you only when something changed — so your context lasts
   the whole run.
 
@@ -46,6 +48,7 @@ the next. Never kill a lane mid-edit. Its row goes back to `ready`; when the lim
 
 ## Soft stop and the reset
 - **Soft stop** (≥ 90% or the per-run cap): no new lanes; stop the running ones as above. The last 10% is the owner's.
-- **5h soft stop:** start the watch with `--running 0 --target <lanes you want>`; it ends with `LAUNCH` after the reset.
+- **5h soft stop:** start the watch with `--watch --target <lanes you want>` (ready lanes up to 3, plus USER lanes); it
+  ends with `LAUNCH up to n` after the reset.
   Say it in one line: "Quota 91%. Lanes parked, I continue after the reset at 14:32. A good moment to /compact."
 - **Weekly soft stop:** end the run with the report (the reset is days away).

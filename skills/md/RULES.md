@@ -6,8 +6,9 @@ paths: "**/*.md"
 - **Creating, rewriting or reshaping any `.md`** (plan, README, VISION, DESIGN, doc, TODO, QUICK, FOR_YOU, SKILL.md):
   load the `md` skill first and open its reference for that file type (none fits: ask the owner whether to add one).
   Small edits inside an existing file follow the file's own style.
-- **`SKILL.md`:** about 600 words of rules plus an index of `reference/*.md`; a skill that grows past it moves detail
-  out, never cuts it. Before a commit: `node <md skill>/scripts/skill_check.mjs <skill folder>`.
+- **`SKILL.md`:** rules plus an index of `reference/*.md`: a card of about 300 words when agents load it in routine
+  work, up to about 600 only when every load uses nearly all of it; a skill past it moves detail out, never cuts it.
+  Before a commit: `node <md skill>/scripts/skill_check.mjs <skill folder>`.
 - **Owner notes come first** (any form: `grep -niE "owner.?note"`): do the note, or turn it into a task in the plan it
   belongs to with their key sentences kept verbatim, then delete the note.
 - **Never cut content silently**, not even to meet a length budget: ask the owner.
@@ -25,7 +26,7 @@ Never a sweep of files you are not working in.
 | L2 concept plan (`TODO/Now/`, `TODO/Future/`) | 200 | 250 |
 | L3 build plan | 300 | 500 |
 | `README.md`, `VISION.md`, `DESIGN.md` | 100 | 150 |
-| `SKILL.md` | 600 words | 650 words (`skill_check.mjs`) |
+| `SKILL.md` | 300 words (card) or 600 | 650 words (`skill_check.mjs`) |
 | system doc in `DOCS/` | 200 | none |
 
 ## Machine contracts: code reads these

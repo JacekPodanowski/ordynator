@@ -20,6 +20,12 @@ For each plan with status `Done` (meta line):
    still link to it (then keep it in `Done/` and say so). A plan with knowledge not yet documented is never deleted.
 5. Report in 3 lines: plans archived, docs changed, anything not documentable (→ `FOR_YOU.md`).
 
+## A replaced plan is not archived
+When a `Done` plan's area is taken over by a newer plan (same files, same feature), do not write it into the docs: the
+new plan will change it again. Move into the new plan a "From the old plan" block sized to the old plan (files
+changed and what is done, one line each, decisions costly to rediscover, traps, every open task; not its task list), then delete the old plan and fix its links. Docs are written once, when the last plan
+of the chain is `Done`, checked against the code.
+
 ## Lean docs: no doc mess
 - Prefer no new doc. First update the doc that already covers the topic: a line or a short paragraph, not a new section.
 - Take only what lasts and matters: how the system works now, rules an agent must follow, decisions that are costly to

@@ -5,6 +5,8 @@
 //   orphan ref    a file in reference/ that SKILL.md never names (by path or file name)
 //   nested ref    a reference names another reference (references stay one level deep)
 //   deep folder   a folder inside reference/
+// Then one note (not a problem): skills with no development place (`## Developing this skill` or
+// reference/development.md), added when each is next changed.
 // Usage: node skill_check.mjs [skill or skills folder ...]   (default: ~/.claude/skills + ./.claude/skills)
 // Exit 0 when clean, 1 when any problem is listed.
 import { readdirSync, readFileSync, existsSync, statSync } from "node:fs";
@@ -12,7 +14,7 @@ import { join, basename, resolve } from "node:path";
 import { homedir } from "node:os";
 import { fileURLToPath } from "node:url";
 
-export const LIMIT = 650; // target ~600 words; 650 is the hard line
+export const LIMIT = 650; // target: a ~300-word card, ~600 for whole-session skills; 650 is the hard line
 const SKIP = new Set(["synced"]); // the claude.ai sync bucket, not ours to shape
 
 const words = (s) => (s.match(/\S+/g) || []).length;
@@ -46,6 +48,10 @@ export function checkSkill(dir) {
   return problems;
 }
 
+export const hasDevPlace = (dir) =>
+  existsSync(join(dir, "reference", "development.md")) ||
+  /^## Developing this skill\b/m.test(readFileSync(join(dir, "SKILL.md"), "utf8"));
+
 function skillDirs(arg) {
   if (existsSync(join(arg, "SKILL.md"))) return [arg];
   return readdirSync(arg)
@@ -61,6 +67,8 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const dirs = roots.flatMap(skillDirs);
   const problems = dirs.flatMap(checkSkill);
   for (const p of problems) console.log(p);
+  const noDev = dirs.filter((d) => existsSync(join(d, "SKILL.md")) && !hasDevPlace(d)).map((d) => basename(resolve(d)));
+  if (noDev.length) console.log(`note: no development place yet (add when next changed): ${noDev.join(", ")}`);
   console.log(problems.length ? `${problems.length} problems in ${dirs.length} skills` : `clean: ${dirs.length} skills`);
   process.exit(problems.length ? 1 : 0);
 }

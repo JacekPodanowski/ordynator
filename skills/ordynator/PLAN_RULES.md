@@ -61,7 +61,7 @@ Prepared: 2026-11-06 a1b2c3d · Ready: 5 · Brainstorm: 3 · Waiting for you: 2 
 |---|---|---|---|---|---|---|
 | A1 | [SHIP_PLAN](Now/SHIP_PLAN.md) | high | opus | 1-2 | ~1h | done d4e5f6 |
 | A2 | [SHIP_PLAN](Now/SHIP_PLAN.md) | high | sonnet | 3-5 | ~40m | ready |
-| Q | [QUICK 1,3,4](QUICK.md) | high | haiku | 0/3 | ~15m | ready |
+| Q | [QUICK 1,3,4](QUICK.md) | high | per task | 0/3 | ~15m | ready |
 | — | [BLOG_MODULE](Now/BLOG_MODULE.md) | high | — | — | — | brainstorm |
 ```
 
@@ -72,13 +72,14 @@ Prepared: 2026-11-06 a1b2c3d · Ready: 5 · Brainstorm: 3 · Waiting for you: 2 
 - Order: priority, then dependencies, then shortest first.
 - Lanes whose `Files` overlap still run together (first holder keeps a file, the other does its other stages first and
   reports `partly`). Use `Needs:` only for a real dependency (needs the other lane's output), not for shared files.
-- All ready quick tasks of one priority go into one Haiku lane `Q` (Sonnet only for a quick task that writes real code).
+- All ready quick tasks go into one lane `Q`; **each quick task carries its own model** (`haiku` only for the very easy,
+  `sonnet` or `opus` for real code or anything important), and lane Q runs each task on the model it names.
   Lane Q is the one exception to "lanes never edit `QUICK.md`": it ticks its own items and adds `done <sha> · took Xm`.
   Its count is the number of its unticked items. `prepare` writes the files of each quick item it puts in Q.
 - `QUICK.md` items get a bold line directly under the title: `**→ lane Q · haiku · 5m · files: …**` or
   `**→ needs owner: <one question>**`.
 - A quick note is ready when it is one clear action, the files are known or easy to find, and it needs no owner decision
-  and no live or risky step. Give each quick task a model, Haiku first.
+  and no live or risky step. Give each quick task the model its importance needs: Haiku for the mega easy ones only.
 - A plan's final check stage (tests, routing scripts, Docker) is an agent stage, never a `FOR_YOU.md` item. Only a look
   with the owner's own eyes or a real decision is theirs. Commands handed to the owner match their shell.
 
@@ -88,8 +89,9 @@ Source: `~/.claude/ordynator_usage.json` (`five_hour`, `seven_day`, each `used_p
 by `scripts/ordynator_probe.py` and by the status line script `hooks/ordynator_usage.py`. Read right before every
 launch and every 5 minutes by a background watch (`reference/quota.md`).
 
-- Lanes: max 3 planned; USER lanes (the owner's order mid-run) up to 5 in all. Every lane counts toward the limit,
-  lane Q and USER lanes too.
+- Lanes: max 3 planned; USER lanes (the owner's order mid-run) up to 5 in all. **Lane Q always launches in the first
+  wave, whatever the priority of the plans** (quick tasks are small and important): it is extra to the 3 planned lanes and
+  obeys the quota caps below like every lane.
 - 5-hour: below 70% no quota cap; 70-80% max 2; 80-90% max 1. Weekly: below 80% no cap; 80-90% max 1. The lower wins.
 - 90% of either: soft stop. Over the limit, the lowest lane in plan order stops first (USER lanes last), so the
   important plans finish whole. The last 10% is the owner's.
@@ -108,14 +110,26 @@ quota is one pool and every extra level re-reads its context.
   tags are the run table: no `ORDYNATOR_PLAN.md`, no `TODO/` and no `FOR_YOU.md` in that folder.
 - **An item's repo** is the git repo holding its plan (`git -C <plan dir> rev-parse --show-toplevel`). An item that
   links only a project star, not a plan, is never a lane: it is `waiting` until a brainstorm makes its plan.
+- **Handoff first:** a `## HANDOFF` section above `## ROADMAP` (written by the last run, `reference/push-and-end.md`)
+  is read before anything else and acted on; delete it in this run's first board commit.
 - **Prepare (inline, no file):** sync every repo on the roadmap (clean tree: `pull --ff-only`, else fetch only).
   Uncommitted edits in the North Star are the owner's: commit them by pathspec before the first tag edit. For each item
   read its plan's meta line and fix the tag to the truth: plan `Brainstorm`, or a `→ needs owner` that blocks its next
   stage → `waiting` with the `→` line; `Done` → tick the matching North Star subtask and delete the item; `Running`
   with a lane not of this run → `running`, left alone. Then ask every `→` line in the chat at once (the for-me retry
   first: two routes each), and launch.
+- **Server check (every run, in Prepare), when `## Your setup` names a server status report:** read its first line
+  from `origin/main` (a nightly job writes it; one report for every app). `OK` → nothing. `NEW` or `OPEN` → read the file's `####` problem blocks:
+  - a block whose **For the agents** task is small (one repo, no owner decision, no redesign, no `.env` or credential
+    change) and not yet in `QUICK TASKS` → add it there as `[<repo>] <the task sentence> (<report name> <seen date>)`,
+    so lane Q fixes it this run; lane Q's commit message names the problem title. Once the fix is live, the main
+    agent runs the report's done command from `## Your setup` (no asking), which drops it from the report at once; a fix that is committed but not live stays in it.
+  - the **What you have to do** items, and problems that need a decision or a big rework → into the opening question
+    list, in plain words (what breaks, for which app), each with a recommendation; a yes that becomes work → a QUICK
+    task or a brainstorm.
+  - In the first message, one line per NEW title, even when it is already a lane.
 - **Lanes:** each `ready` item in order gets the next letter (A, B, C…): `Lane A. Plan: <full path>. Repo: <repo
-  root>.`; the North Star's `QUICK TASKS` run as lane Q (each task names its repo). Max 3 by the quota rules (§5); legs as in §1.
+  root>.`; the North Star's `QUICK TASKS` always run as lane Q, first wave (each task names its repo). Max 3 planned by the quota rules (§5); legs as in §1.
   Lanes in different repos never collide; lanes in one repo follow §4.
 - **Events are tag edits** in the North Star, committed by pathspec in its repo: launch → `running · lane A`;
   `done` → delete the item (tick its subtask); `partly` → `ready`; a lane's `FOR OWNER` or a second failure →

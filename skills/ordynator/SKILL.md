@@ -1,6 +1,6 @@
 ---
 name: ordynator
-description: "Use to run the prepared TODO plans with lane executors in the background, saving quota. Reads TODO/ORDYNATOR_PLAN.md, launches lanes, keeps the table, pushes main, ends with a clean check. Triggers: \"Ordynator run\", \"Ordynator run, everything is prepared\", \"run the plan\", \"run TODO/ORDYNATOR_PLAN.md\", \"orchestrate\", \"how is it going\" during a run, \"start the plan\", \"run everything\", \"run the queue\", \"what's the status\""
+description: "Use to run the prepared TODO plans with lane executors in the background, saving quota. Reads TODO/ORDYNATOR_PLAN.md, launches lanes, keeps the table, pushes main, ends with a clean check. Triggers: \"Ordynator run\", \"Ordynator run, everything is prepared\", \"run the plan\", \"run TODO/ORDYNATOR_PLAN.md\", \"orchestrate\", \"how is it going\" during a run, \"start the plan\", \"run everything\", \"run the queue\", \"what's the status\", \"write a handoff\", \"handoff\""
 model: sonnet
 ---
 
@@ -19,12 +19,13 @@ ends with everything pushed and a clean check. Paths below are in `${CLAUDE_SKIL
 - **You never do tasks (not even small ones), read code or full reports, re-check lanes, or poll:** you run for hours,
   your context is the run's lifeline. Read `TODO/ORDYNATOR_PLAN.md` and plans' title and meta line only. No chat while
   lanes work. After `/compact`: re-read `TODO/ORDYNATOR_PLAN.md` first.
-- **Start:** `git fetch`; clean tree → `git pull --ff-only`, dirty: fetch only, say so.
+- **Start:** `git fetch`; clean tree → `git pull --ff-only`, dirty: fetch only, say so. North Star: VPS
+  check (`PLAN_RULES.md` §6).
 - **Prepared check:** a `Prepared: <date> <sha>` line and an empty
   `git log <sha>..HEAD -- TODO/ ':!TODO/ORDYNATOR_PLAN.md'` → go solo (the `yolo` skill in solo mode if you have one),
   launch, no questions. Else run `ordynator-prepare` inline, show its short intro, after a yes go solo.
 - **Quota (`reference/quota.md`):** a reading (`scripts/ordynator_probe.py`) right before every launch, plus one
-  background `--watch` that checks every 5 minutes and wakes you only to stop or launch. 5h ≥ 70%: max 2 lanes, ≥ 80%:
+  background `--watch` per run (counts lanes itself) that wakes you only to stop or launch. 5h ≥ 70%: max 2 lanes, ≥ 80%:
   1, ≥ 90%: soft stop; every lane counts. Over the limit, stop the lowest lane in plan order first, so important plans
   finish whole. Unknown quota never holds a lane back.
 - **Max 3 planned lanes. USER lanes only on the owner's order in the chat:** work they add mid-run becomes lane
@@ -48,7 +49,7 @@ ends with everything pushed and a clean check. Paths below are in `${CLAUDE_SKIL
 reference/quota.md            # the reading, lane limits, the 5-min watch, stopping by priority, soft stop, reset
 reference/development.md      # only for changing this skill: measured numbers and past decisions
 reference/launch-and-run.md   # launch prompt, lane Q and USER lanes, first-wave table, reports, recovery, retries, the owner's list
-reference/push-and-end.md     # pushing, Actions check, the ship step, end check, final message
+reference/push-and-end.md     # pushing, Actions check, the ship step, end check, final message, handoff
 PLAN_RULES.md                 # sizing, linked plans, READY, the run table, quota summary
 PLAN_FORMAT.md                # plans L0-L3, meta line, stages, Legs; QUICK.md and FOR_YOU.md
 TIMES.md                      # stage time estimates

@@ -32,19 +32,35 @@ scripts/vps_report.sh   # read-only health snapshot (never bulk-read scripts/)
   `~/.claude/rules/`.
 
 ## Body
-- **Shape:** one sentence on what it gets done; `## Rules`; `## When you need more`; `## Your setup` last (only if it has content).
+- **Shape:** one sentence on what it gets done; `## Rules`; `## When you need more`; `## Developing this skill` (only
+  when it has no development reference); `## Your setup` last (only if it has content).
   No persona intro, no history.
-- **Budget: about 600 words** (650 is the hard line `scripts/skill_check.mjs` enforces; frontmatter not counted).
+- **Budget by how it is used** (frontmatter not counted; 650 is the hard line `scripts/skill_check.mjs` enforces).
   The body is read in full on every load; the detail an agent needs only for some tasks goes to `reference/*.md`,
   which costs nothing until opened.
+  - **A card, about 300 words,** when agents load it on their own during routine work and most loads use only part of
+    it (a ship, a test run, a screen, an `.md` file): only what every load needs, the rest in references.
+  - **Up to about 600 words** only when every load uses nearly every rule: a skill the owner starts by name for a whole
+    session, or a build that follows the whole method (a brainstorm, an Ordynator run, a story animation).
+  - Unsure: count how often it loads (`Skill` calls in `~/.claude/projects/*/*.jsonl`, last 30 days); the most loaded
+    skills are cards.
 - **`## Rules`** holds what prevents real mistakes: each rule one line with its reason. A rule an agent must know
   before it knows which reference to open stays here; when a check shows agents missing a rule, it moves back here.
 - **`## When you need more`:** one line per reference (and script): the path plus the question it answers, so an agent
   picks the right one without opening the others. Add a plain line never to glob or bulk-read big folders.
 - **References:** named by what they answer (`reference/train.md`, never `details.md`); one level deep (a reference
   never sends the reader to another reference); a contents list at the top of any reference over 100 lines.
+- **Every skill has a development place:** how to change the skill, kept apart from how to use it. A short skill with
+  no references: a section `## Developing this skill`; any other: a reference named `development`, indexed as not
+  read during normal use. It holds: (1) rules stay general: a lesson becomes the principle behind it, serving every future
+  case, while the concrete case sits beside it as a dated example, never as the rule; (2) where each kind of lesson
+  goes (this skill, a parent or sibling skill, a project's own file); (3) the evidence behind the rules (measurements,
+  prime examples, dated); (4) what was tried and dropped, and why. Model: the Ordynator skill's development reference. A skill
+  gets one when it is next changed, never in a sweep; `skill_check.mjs` lists the skills still without one.
 - **Move, never cut:** slimming a skill moves every passage into a reference. A passage that looks dead (outdated,
   repeated elsewhere) stays and goes on a list for the owner with the reason; it is deleted only after their yes.
+- **Propose before you write:** a new or changed rule in any skill goes to the owner as a short numbered list first
+  (each rule, its reason, where it goes); write only the ones they say yes to.
 - **Opus writes and reviews skills.** Slimming one: compare the old `SKILL.md` (`git show HEAD:<path>`) with the new
   files passage by passage, so nothing is lost, then read the new `SKILL.md` as a reviewer.
 - **Check:** `node <md skill>/scripts/skill_check.mjs [skill folder]` lists every skill over budget, every

@@ -22,6 +22,8 @@ active plans.
 - **Owner notes first** (PLAN_RULES "Owner notes") in any plan you touch: integrate or delete them, never archive
   them.
 - **Skip `Running` plans:** their files belong to a lane; report them instead of editing.
+- **A plan a newer plan replaces is not documented:** carry what matters into it (files changed and what is done, one line each; decisions, traps, open tasks; nothing lost, no task list), delete
+  the old plan; docs are written from the finished code, never from change history (`reference/archive-done-plans.md`).
 - **Only `Status: Done` plans move** to `Done/`; a pending brainstorm (open question, `TBD`) means `Brainstorm`, even
   when earlier stages are built.
 - **Check every doc statement against the code** (`path:line`); never copy plan text blindly.

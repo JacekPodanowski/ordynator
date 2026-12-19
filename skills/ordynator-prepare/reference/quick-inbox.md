@@ -17,11 +17,14 @@ question batch of step 7.
    Format of an item:
    Each item is: title line (`# 3 name`), then the annotation in **bold** on the very next line, e.g.
    `**→ lane Q · haiku · 5m · files: TODO/LANDING.md, CLAUDE.md**`, then the description. Never put it below the
-   description. A quick item without priority gets `medium` in the table (or the priority written after `→`). Quick code that needs Sonnet gets its own Sonnet lane letter (not Q). Simple, clear notes: handle them yourself (add `→ lane Q · haiku · 5m` and note files). Unclear: add
-   `→ needs owner: <one question>`. Never delete a note. Model: Haiku first, Sonnet only for real code.
+   description. A quick item without priority gets `medium` in the table (or the priority written after `→`). Every quick task stays in lane Q and names its own model (`haiku`, `sonnet` or `opus`). Simple, clear notes: handle them yourself (add `→ lane Q · <model> · 5m` and note files). Unclear: add
+   `→ needs owner: <one question>`. Never delete a note. Model by importance: Haiku only for the mega easy, Sonnet or Opus for real code or anything important.
 9. **Quick lane influences other plans: review it before the real launch.** A QUICK item can change files, behaviour or
    decisions a plan relies on (a rename, a dependency bump, a shared component, a doc a plan also edits). For every
    quick item that goes into Q or its own lane, compare its files and effect with the `Files` and goals of every
    Ready and Running plan. Overlap or influence: add a one-line note in the plan's `Decided` section (it still runs in parallel); use `Needs: <lane>` only if
    it truly depends on that plan's output, or send it to `needs owner`. Show the result in the intro
    ("Q touches SHIP_PLAN files: runs after lane A"). Never let Q and a plan write the same file at once.
+
+## The ship-error file
+- **A ship-error file, if the project's `CLAUDE.md` names one,** is triaged next to QUICK.md; each open block becomes a quick task or part of a plan, a fixed one is removed.

@@ -21,6 +21,8 @@ summary ("<plan> has no L3 yet", "no project star yet"); never write either here
    batch; handled notes are deleted. Report each in one line.
    **Keep their words:** the task made from a note follows their description closely (never a short summary) and carries their key
    sentences as a verbatim quote block under the task (PLAN_RULES "Owner notes"). Same for raw `QUICK.md` items you move into a plan.
+   **A brain dump** (the owner's message holds many tasks): right here, before reading the plans, run the skill's
+   brain-dump reference (the atom ledger, placing every item); the new plans and tasks are then sorted like the rest.
    **Then read only the title and the meta line** (the first line starting `**Status:**` within the first 12 lines; `ordynator/PLAN_FORMAT.md`) of every plan in `TODO/Now/` and `TODO/Future/`, plus `TODO/QUICK.md`.
    A legacy 3-line header (`**Status:**` directly under the title) is valid but old: read it the same way, and convert it to the one-header format when you touch the plan.
    Read a plan's body only to check Ready plans (open question, `TBD`, no `### Stage` blocks → move DOWN to `Brainstorm`

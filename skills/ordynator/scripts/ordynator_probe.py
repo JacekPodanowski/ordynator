@@ -1,10 +1,12 @@
 """Quota probe and watch for Ordynator.
 
   python ordynator_probe.py                          one reading: `5h 41% (resets in 2h 10m) · week 9% (...) · limit none`
-  python ordynator_probe.py --watch --running N --target M
-        run with run_in_background; checks every 5 min and stays silent while nothing needs doing; exits with one
-        line (the reading + a verdict) when the lane limit drops below N (stop lanes) or rises above N while N < M
-        (launch more, e.g. after the 5h reset). Ends by itself after 5h10m.
+  python ordynator_probe.py --watch [--target M]
+        run with run_in_background, once per run: every 5 min it reads the quota and counts the running lanes itself
+        (ordynator_tail.running_lanes: every repo and session, the quota is one pool), so launches and finished lanes
+        never need a restart. Silent while nothing needs doing; exits with one line (the reading + a verdict) when
+        the lane limit drops below the running lanes (STOP), or, with --target (parked lanes after a soft stop), when
+        the limit allows more than run now and fewer than M run (LAUNCH). Ends by itself after 5h10m.
 
 The reading comes from ~/.claude/ordynator_usage.json when it is under 4 min old (the status line writes it for free),
 otherwise from one tiny Haiku call (`claude -p`, stream-json rate_limit_event, ~5-10 s), which refreshes the file.
@@ -96,16 +98,17 @@ def line(u):
     return f"{part('five_hour', '5h')} · {part('seven_day', 'week')} · limit {'none' if lim == NONE else lim}"
 
 
-def watch(running, target):
-    assert running >= 0 and target >= 0, "--running and --target must be numbers >= 0"
+def watch(target):
+    assert target is None or target >= 0, "--target must be a number >= 0"
+    from ordynator_tail import running_lanes
     end = time.time() + LIFE_S
     while time.time() < end:
-        u = usage()
+        u, running = usage(), running_lanes()
         lim = limit(u)
         if u and lim < running:
             print(f"{line(u)} · STOP {running - lim} lane(s): {running} running, limit {lim}")
             return
-        if u and running < target and lim > running:
+        if u and target is not None and running < target and lim > running:
             print(f"{line(u)} · LAUNCH up to {min(lim, target) - running} lane(s)")
             return
         time.sleep(EVERY_S)
@@ -116,7 +119,7 @@ if __name__ == "__main__":
     sys.stdout.reconfigure(encoding="utf-8")
     a = sys.argv[1:]
     if "--watch" in a:
-        num = lambda k: int(a[a.index(k) + 1]) if k in a else 0
-        watch(num("--running"), num("--target"))
+        assert "--running" not in a, "--running is gone: the watch counts running lanes itself"
+        watch(int(a[a.index("--target") + 1]) if "--target" in a else None)
     else:
         print(line(usage()))

@@ -128,6 +128,21 @@ def killed(hours, repo):
     print(f"{found} dead lane(s){where}, last {hours} h" if found else f"no dead lanes{where}, last {hours} h")
 
 
+def running_lanes(window_min=30):
+    """Ordynator lanes running now, in any repo or session (the quota is one pool): no report, not killed by a
+    limit, transcript written in the last `window_min` minutes (a lane inside a long test run writes nothing for a
+    while, so the window is wider than read()'s 10-minute 'active')."""
+    since = time.time() - window_min * 60
+    n = 0
+    for path in glob.glob(os.path.join(ROOT, "agent-*.jsonl")):
+        if os.path.getmtime(path) < since or meta_of(path).get("agentType") != "ordynator-lane":
+            continue
+        r = read(path)
+        if not r["killed"] and not r["state"].startswith("finished"):
+            n += 1
+    return n
+
+
 def main():
     a = sys.argv[1:]
     if not a:

@@ -26,10 +26,14 @@ row, remove the "waits for ..." wording from the plan and `ORDYNATOR_PLAN.md`, a
 plan. Report it in one line ("<item>: auto-approved, lane <X> does it"). Still parked: a login, a secret that must not pass
 through chat, money/legal consent, the `permissions.deny` rules, GitHub Actions.
 
+## Standing approvals
+- **Standing approvals in your CLAUDE.md** (read-only server checks, for example) are used, never listed or asked.
+
 ## Step 13: the final summary
 13. **Before printing, re-check both lists** (step 2 "Check before you show"): no item on them that is already done,
     that an agent could do now, or that should be a plan or quick task instead.
-    **End with a clean summary, nothing else.** Three parts, in this order:
+    **End with a clean summary, nothing else.** Three parts, in this order (a run that started from a brain dump
+    opens with the dump table from the brain-dump reference, before part 1):
 
     1. **Brainstorms waiting:** a markdown table, columns `Plan | Priority | Open`. Plan names in **bold**, same
        columns every row (so they line up), a few words in `Open`. Order: medium first, then low.
