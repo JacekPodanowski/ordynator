@@ -1,4 +1,7 @@
-"""Builds a public package from live skills: copy, cut every `## Your setup` section, refuse anything personal.
+"""Builds a public package from live skills: copy, empty every `## Your setup` section, refuse anything personal.
+
+Every packaged SKILL.md ends with an empty `## Your setup` holding PLACEHOLDER: the place where each user's local
+agent writes that user's own facts, so the rest of the skill stays universal.
 
 Usage: python package_skills.py <package repo>
 The repo holds `package_manifest.json`:
@@ -14,6 +17,11 @@ from pathlib import Path
 
 HOME = Path.home() / ".claude"
 SETUP = re.compile(r"^## Your setup\s*$")
+PLACEHOLDER = (
+    "Empty in the public package. This user's own facts go here: their computer and OS, shell, hardware, servers,\n"
+    "paths, accounts and habits with this skill. When a step needs one that is missing, find it on the machine or ask\n"
+    "the user once, then write it here as a short line, so the rest of this skill stays the same for everyone.\n"
+)
 TEXT = {".md", ".py", ".mjs", ".js", ".json", ".txt", ".sh", ".bat", ".yml", ".yaml", ".toml"}
 
 
@@ -21,18 +29,23 @@ def die(msg):
     sys.exit(f"package_skills: {msg}")
 
 
-def cut_setup(text):
-    """Drops each `## Your setup` section up to the next `## ` heading (or the end), then trailing blank lines."""
-    out, skipping = [], False
+def empty_setup(text, is_skill):
+    """Replaces the body of each `## Your setup` section (up to the next `## ` heading or the end) with PLACEHOLDER;
+    a SKILL.md without one gets it appended."""
+    out, skipping, found = [], False, False
     for line in text.split("\n"):
         if SETUP.match(line):
-            skipping = True
+            skipping = found = True
+            out += [line] + PLACEHOLDER.rstrip("\n").split("\n") + [""]
             continue
         if skipping and line.startswith("## "):
             skipping = False
         if not skipping:
             out.append(line)
-    return "\n".join(out).rstrip("\n") + "\n"
+    text = "\n".join(out).rstrip("\n") + "\n"
+    if is_skill and not found:
+        text += "\n## Your setup\n" + PLACEHOLDER
+    return text
 
 
 def copy(src, dst):
@@ -73,7 +86,9 @@ def main():
             if f.suffix.lower() not in TEXT:
                 continue
             raw = f.read_bytes().decode("utf-8")
-            text = cut_setup(raw.replace("\r\n", "\n")) if f.suffix == ".md" else raw.replace("\r\n", "\n")
+            text = raw.replace("\r\n", "\n")
+            if f.suffix == ".md":
+                text = empty_setup(text, f.name == "SKILL.md" and f.parent.parent.name == "skills")
             f.write_bytes(text.encode("utf-8"))
             for n, line in enumerate(text.split("\n"), 1):
                 if personal.search(line):

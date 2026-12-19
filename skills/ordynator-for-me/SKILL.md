@@ -24,3 +24,8 @@ Writes, restarts and secrets stay fenced.
 **Names, not IDs:** always write the site/plan/user name, never a bare ID; look it up first.
 **Logins:** a real third-party sign-in is the owner's only and optional, never a `FOR_YOU.md` item while tests can run
 stubbed. The agent runs everything else.
+
+## Your setup
+Empty in the public package. This user's own facts go here: their computer and OS, shell, hardware, servers,
+paths, accounts and habits with this skill. When a step needs one that is missing, find it on the machine or ask
+the user once, then write it here as a short line, so the rest of this skill stays the same for everyone.

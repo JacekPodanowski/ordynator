@@ -139,3 +139,8 @@ quota is one pool and every extra level re-reads its context.
   The end check runs in every repo the run touched.
 - **A repo's own board stays its own:** its `TODO/QUICK.md`, plans off the roadmap and `FOR_YOU.md` are left to a
   project run; mention a repo's open `FOR_YOU.md` items in the final message, never copy them.
+
+## Your setup
+Empty in the public package. This user's own facts go here: their computer and OS, shell, hardware, servers,
+paths, accounts and habits with this skill. When a step needs one that is missing, find it on the machine or ask
+the user once, then write it here as a short line, so the rest of this skill stays the same for everyone.

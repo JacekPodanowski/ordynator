@@ -36,3 +36,8 @@ Environment (wins over the skills' defaults): agent <Claude Code: parallel lanes
 ```
    The environment changes later (a renamed branch, another agent): edit that one line.
 5. Commit by pathspec (`TODO: set up Ordynator`). Report in 3 lines, one of them the environment found.
+
+## Your setup
+Empty in the public package. This user's own facts go here: their computer and OS, shell, hardware, servers,
+paths, accounts and habits with this skill. When a step needs one that is missing, find it on the machine or ask
+the user once, then write it here as a short line, so the rest of this skill stays the same for everyone.

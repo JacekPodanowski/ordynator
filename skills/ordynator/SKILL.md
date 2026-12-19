@@ -55,3 +55,8 @@ PLAN_FORMAT.md                # plans L0-L3, meta line, stages, Legs; QUICK.md a
 TIMES.md                      # stage time estimates
 scripts/ordynator_probe.py    # quota reading and --watch
 scripts/ordynator_tail.py     # where a dead lane stopped, by agent id
+
+## Your setup
+Empty in the public package. This user's own facts go here: their computer and OS, shell, hardware, servers,
+paths, accounts and habits with this skill. When a step needs one that is missing, find it on the machine or ask
+the user once, then write it here as a short line, so the rest of this skill stays the same for everyone.

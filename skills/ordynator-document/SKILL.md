@@ -40,3 +40,8 @@ reference/archive-done-plans.md   # Part Done: which plans move, the archive ste
 
 - Plan format, run rules and stage times: `PLAN_FORMAT.md`, `PLAN_RULES.md`, `TIMES.md` in
   `${CLAUDE_SKILL_DIR}/../ordynator/`. Blocked items go to `TODO/FOR_YOU.md`.
+
+## Your setup
+Empty in the public package. This user's own facts go here: their computer and OS, shell, hardware, servers,
+paths, accounts and habits with this skill. When a step needs one that is missing, find it on the machine or ask
+the user once, then write it here as a short line, so the rest of this skill stays the same for everyone.

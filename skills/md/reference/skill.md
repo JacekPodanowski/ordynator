@@ -23,6 +23,11 @@ reference/limits.md     # what each container may use, and how to change a limit
 scripts/vps_report.sh   # read-only health snapshot (never bulk-read scripts/)
 
 
+## Your setup
+Empty in the public package. This user's own facts go here: their computer and OS, shell, hardware, servers,
+paths, accounts and habits with this skill. When a step needs one that is missing, find it on the machine or ask
+the user once, then write it here as a short line, so the rest of this skill stays the same for everyone.
+
 ## Frontmatter
 - `name` + `description`: 1-3 short sentences, about 150-300 characters: what it does, `Use when ...` with the trigger
   words, what it is not for. Never a summary of the steps: every description is preloaded at every session start.
@@ -33,7 +38,7 @@ scripts/vps_report.sh   # read-only health snapshot (never bulk-read scripts/)
 
 ## Body
 - **Shape:** one sentence on what it gets done; `## Rules`; `## When you need more`; `## Developing this skill` (only
-  when it has no development reference); `## Your setup` last (only if it has content).
+  when it has no development reference); `## Your setup` last (locally only if it has content; the public package always has it).
   No persona intro, no history.
 - **Budget by how it is used** (frontmatter not counted; 650 is the hard line `scripts/skill_check.mjs` enforces).
   The body is read in full on every load; the detail an agent needs only for some tasks goes to `reference/*.md`,
@@ -70,7 +75,13 @@ scripts/vps_report.sh   # read-only health snapshot (never bulk-read scripts/)
 - **Two layers, so any skill packages as is:** the body stays universal, so another developer could use it unchanged.
   General personal facts (who the owner is, their PC, shell, servers, standing approvals) live only in the global
   `CLAUDE.md`; never repeat them in a skill. A skill's own personal facts (its paths, aliases, the owner's habits with
-  it) live only in its last section `## Your setup`, in `SKILL.md` or a reference. Packaging cuts those sections and
-  fails on any personal hit: `scripts/package_skills.py`. Paths to a sibling skill: `${CLAUDE_SKILL_DIR}/../<skill>/`
+  it) live only in its last section `## Your setup`, in `SKILL.md` or a reference. Packaging empties those sections
+  to a "fill this in locally" note (and adds one to every SKILL.md), so each user's agent writes their own facts
+  there; it fails on any personal hit: `scripts/package_skills.py`. Paths to a sibling skill: `${CLAUDE_SKILL_DIR}/../<skill>/`
   in `SKILL.md` (works installed by hand and as a plugin).
 - A rule that must hold every time belongs in a hook, not in skill text.
+
+## Your setup
+Empty in the public package. This user's own facts go here: their computer and OS, shell, hardware, servers,
+paths, accounts and habits with this skill. When a step needs one that is missing, find it on the machine or ask
+the user once, then write it here as a short line, so the rest of this skill stays the same for everyone.

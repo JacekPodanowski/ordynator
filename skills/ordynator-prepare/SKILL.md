@@ -46,3 +46,8 @@ reference/for-you-and-summary.md  # for-me and "check before you show" in full, 
 reference/development.md          # how to change this skill (not read during a run)
 
 - Blocked items: `TODO/FOR_YOU.md`. The run command it prints: `Ordynator run, everything is prepared`.
+
+## Your setup
+Empty in the public package. This user's own facts go here: their computer and OS, shell, hardware, servers,
+paths, accounts and habits with this skill. When a step needs one that is missing, find it on the machine or ask
+the user once, then write it here as a short line, so the rest of this skill stays the same for everyone.

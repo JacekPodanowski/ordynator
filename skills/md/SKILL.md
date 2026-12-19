@@ -36,3 +36,8 @@ reference/site-todo.md   # client site TODO.md with HISTORY
 reference/notes-logs.md  # idea files, raw notes, rolling logs
 reference/skill.md       # SKILL.md: frontmatter, body budget (card ~300 or ~600 words), references, checks
 reference/development.md # changing this skill itself (not read while writing)
+
+## Your setup
+Empty in the public package. This user's own facts go here: their computer and OS, shell, hardware, servers,
+paths, accounts and habits with this skill. When a step needs one that is missing, find it on the machine or ask
+the user once, then write it here as a short line, so the rest of this skill stays the same for everyone.
