@@ -1,7 +1,6 @@
 ---
 name: ordynator-prepare
 description: "Use before an Ordynator run, or to clean up git: cleans branches, worktrees and stashes to one main with no lost work, then sorts TODO plans and QUICK.md notes into READY / brainstorm / waiting / future, writes TODO/ORDYNATOR_PLAN.md and prints the run command. Also turns a raw brain dump (one message with many tasks, maybe many projects) into plans and quick tasks with a model each; ordynator-new-idea is the focused one (designs ideas to the end). Never builds. Triggers: \"prepare\", \"prepare for launch\", \"clean up git\", \"git mess\", \"git conflicts\", \"sort the plans\", \"what's ready\", \"process QUICK\", \"brain dump\", \"new tasks\", \"here is everything\", a long message listing many tasks"
-model: sonnet
 ---
 
 # Ordynator prepare and git cleanup
