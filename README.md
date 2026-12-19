@@ -1,8 +1,8 @@
 # Ordynator
 
-Plan-driven orchestration for coding agents, built for Claude Code. Tell it an idea: it brainstorms it with you into
-a plan, sorts your board, runs every ready plan as a parallel background lane within your quota, and folds what got
-built back into the docs.
+A token efficient parallel agent manager for coding agents, built for Claude Code. Tell it an idea: it brainstorms it
+with you into a plan, sorts your board, runs every ready plan as a parallel background lane within your quota (cheap
+models for mechanical work, long plans in short legs, no re-reading), and folds what got built back into the docs.
 
 ==================================================
 

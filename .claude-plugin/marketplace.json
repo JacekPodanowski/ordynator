@@ -1,6 +1,6 @@
 {
   "name": "ordynator",
-  "description": "Ordynator: plan-driven orchestration for Claude Code.",
+  "description": "Ordynator: a token efficient parallel agent manager for Claude Code.",
   "owner": { "name": "Jacek Podanowski", "url": "https://github.com/JacekPodanowski" },
   "plugins": [
     { "name": "ordynator", "source": "./", "description": "Brainstorm, prepare, run and document plans with parallel background lanes." }
