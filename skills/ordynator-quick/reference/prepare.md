@@ -15,8 +15,8 @@ already), skipping overlap with running plans, and grouping ready items.
    Keep the meaning of the note; never delete it unmarked. Commit plan edits and `QUICK.md` by pathspec.
 5. Go through **every** item with no `· done` on its title line, and sort it:
    - **ready:** one clear action, files known or easy to find, no owner decision, no live or risky step. Give it its
-     bold `→` line if it has none or it is stale: `**→ <model> · <time> · files: <paths>**` (model `haiku` first,
-     `sonnet` only for real code). Read the files named, to be sure of the list.
+     bold `→` line if it has none or it is stale: `**→ <model> · <time> · files: <paths>**` (model `haiku` (GPT Luna) first,
+     `sonnet` (GPT Sol) only for real code). Read the files named, to be sure of the list.
    - **needs owner:** a decision, login, secret or live step: set `**→ needs owner: <one question>**`. It stays out of this run.
    - **done already:** the work is in `git log` or the file already has the change: mark it `· done <sha>`, do not launch it.
 5. Write the bold lines and done marks in `QUICK.md` (one commit by pathspec, `TODO: quick prepare`). Nothing else in `QUICK.md`
@@ -26,5 +26,5 @@ already), skipping overlap with running plans, and grouping ready items.
 7. **Group the ready items.** Two items go in the same group when they share a file in `files:` or are about the same
    area (same site, same skill, same docs). Items that touch nothing in common are separate groups. Within a group the
    items run in order, one subagent. A group holds at most 3 items; a related 4th item starts a new group, which waits for
-   the previous group only if they share a file. Each group takes the model of its most demanding item (`sonnet` over `haiku`).
+   the previous group only if they share a file. Each group takes the model of its most demanding item (`sonnet` (GPT Sol) over `haiku` (GPT Luna)).
 8. Nothing ready? Say "No quick tasks ready" with the skipped items and why. Stop.

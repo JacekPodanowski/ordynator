@@ -66,10 +66,10 @@ the user once, then write it here as a short line, so the rest of this skill sta
   repeated elsewhere) stays and goes on a list for the owner with the reason; it is deleted only after their yes.
 - **Propose before you write:** a new or changed rule in any skill goes to the owner as a short numbered list first
   (each rule, its reason, where it goes); write only the ones they say yes to.
-- **Opus writes and reviews skills.** Slimming one: compare the old `SKILL.md` (`git show HEAD:<path>`) with the new
+- **Opus (GPT Astra) writes and reviews skills.** Slimming one: compare the old `SKILL.md` (`git show HEAD:<path>`) with the new
   files passage by passage, so nothing is lost, then read the new `SKILL.md` as a reviewer.
 - **Check:** `node <md skill>/scripts/skill_check.mjs [skill folder]` lists every skill over budget, every
-  missing, orphan or nested reference. Then give a fresh Haiku agent a real task that needs a reference: a miss means
+  missing, orphan or nested reference. Then give a fresh Haiku (GPT Luna) agent a real task that needs a reference: a miss means
   the index line or a rule is wrong.
 - Tables are fine where a lookup reads better than a list.
 - **Two layers, so any skill packages as is:** the body stays universal, so another developer could use it unchanged.

@@ -5,7 +5,7 @@ same rules.
 
 ## Push
 Lanes never push. You push `main` after each finished lane and at the end. Rejected: `git fetch` + `git merge origin/main`
-(a merge, never rebase/force). Conflict: one Sonnet lane resolves it, or report if it is a design choice.
+(a merge, never rebase/force). Conflict: one Sonnet (GPT Sol) lane resolves it, or report if it is a design choice.
 Check the repo for GitHub Actions workflows before pushing (ask first if a push would trigger one). The project's ship step
 (from its `CLAUDE.md`) runs once at the end, by you only, if the project has one and the standing yes covers it.
 

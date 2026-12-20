@@ -32,7 +32,7 @@ holds only its table.
 ## Meta lines (under the divider)
 
 ```
-**Status:** Ready · **Priority:** High · **Model:** Sonnet · **Progress:** 2/5
+**Status:** Ready · **Priority:** High · **Model:** Sonnet (GPT Sol) · **Progress:** 2/5
 Part of: __PROJECT_STAR__.md · Touches: <systems or files>
 ```
 
@@ -53,7 +53,7 @@ Part of: __PROJECT_STAR__.md · Touches: <systems or files>
 
 ```
 ### Stage 2 · Parser accepts the new header (~20m)
-**Model:** Sonnet · **Needs:** Stage 1 · **Files:** `TOOLS/docs/docs.mjs`, `TOOLS/docs/docs.test.mjs`
+**Model:** Sonnet (GPT Sol) · **Needs:** Stage 1 · **Files:** `TOOLS/docs/docs.mjs`, `TOOLS/docs/docs.test.mjs`
 - [ ] step
 Verify: `node --test TOOLS/docs` passes; INDEX.md lists Checked dates.
 ```
@@ -67,12 +67,12 @@ Verify: `node --test TOOLS/docs` passes; INDEX.md lists Checked dates.
 
   | Leg | Stages | Model | Est | Why |
   |---|---|---|---|---|
-  | 1 | 1-2 | Opus | ~1h15m | the push bug: tangled, failed before |
-  | 2 | 4-8 | Sonnet | ~5h | clear building from the plan |
+  | 1 | 1-2 | Opus (GPT Astra) | ~1h15m | the push bug: tangled, failed before |
+  | 2 | 4-8 | Sonnet (GPT Sol) | ~5h | clear building from the plan |
 
   Owner stages (a phone check) sit in no leg. A plan without the table runs as one lane on its meta `Model` (legs of
   ~5 when longer). The lane that finishes a leg writes `done` in its Leg cell (`1 · done`). A leg whose stages ship to
-  Live has `Sonnet · ship` in its Model cell: it runs alone (`PLAN_RULES.md` §4).
+  Live has `Sonnet · ship` (GPT Sol) in its Model cell: it runs alone (`PLAN_RULES.md` §4).
 - **A done stage collapses:** its heading gets `· done <sha> · took 12m`, and its steps, description and the story of
   how it was built are replaced by 1-2 lines of how it works now. Git keeps the rest; a long done section is noise.
 
@@ -85,12 +85,12 @@ L2 plan to give every client site a blog its owner can write from the phone, wit
 
 ==================================================
 
-**Status:** Brainstorm · **Priority:** High · **Model:** Opus
+**Status:** Brainstorm · **Priority:** High · **Model:** Opus (GPT Astra)
 Part of: __PROJECT_STAR__.md · Touches: BACKEND/api/blog, the editor, the blog-writer skill
 
 | Leg | Stages | Model | Est | Why |
 |---|---|---|---|---|
-| 1 | 1-3 | Sonnet | ~1h30m | data model, API, editor panel from the plan |
+| 1 | 1-3 | Sonnet (GPT Sol) | ~1h30m | data model, API, editor panel from the plan |
 
 
 ## 1 · Goal
@@ -115,7 +115,7 @@ How it works now, only what the reader needs, and the systems it touches (each w
 
 
 ## 6 · Stages
-- [ ] **Stage 1 · Data model (Sonnet, ~20m):** what it delivers.
+- [ ] **Stage 1 · Data model (Sonnet (GPT Sol), ~20m):** what it delivers.
 
 
 ## 7 · Done When
@@ -163,7 +163,7 @@ The header plus `> **Scope & Rules:**`, then one block per item, deleted as soon
 ```
 # Fix the mobile menu overlap
 
-**→ lane Q · Haiku · 5m · files: FRONTEND/src/SITES/shared/Menu.jsx**
+**→ lane Q · Haiku · 5m · files: FRONTEND/src/SITES/shared/Menu.jsx** (GPT Luna)
 What the owner wrote, kept in their words.
 ```
 

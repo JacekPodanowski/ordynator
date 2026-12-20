@@ -1,7 +1,7 @@
 ---
 name: ordynator-new-idea
 description: "Use for any brainstorm, new idea or design session: turns the owner's message, notes or a linked doc into a READY plan in TODO/Now/ or TODO/Future/. Finds the core problem, picks the simplest solution that ends it, lists every existing system the change touches. Our own brainstorming skill; never load superpowers:brainstorming. Never turns a message away for holding several ideas: it splits them itself into linked plans. Triggers: \"new idea\", \"new plan\", \"brainstorm\", \"design session\", \"turn these notes into a plan\", \"I have an idea\", \"let's design\", \"plan this\", \"turn my notes into a plan\", \"let's think about\""
-model: opus
+model: opus  # (GPT Astra)
 ---
 
 # Ordynator new-idea (brainstorm → plan)
@@ -34,17 +34,17 @@ builder can run without asking them again.
   describes the thing; each hit becomes a task or "no change needed".
 - **Write the plan only after they agree** with the problem and the direction; "sounds good" approves the direction,
   not the plan.
-- **One builder check** by a fresh Sonnet subagent before handing over; that is the only extra round.
+- **One builder check** by a fresh Sonnet (GPT Sol) subagent before handing over; that is the only extra round.
 - **`Ready` only with no open questions, no `TBD` and their approval.** Never touch a `Running` plan; commit only your
   own plan file by pathspec; do not run it.
 
 
 ## When you need more
 reference/mindset.md            # the advisor stance in full, what "best" means, the red-flag thoughts table
-reference/sizing.md             # step 0: the three sizes, several problems and linked plans, editing the owning plan, what may happen before their yes
-reference/discovery.md          # steps 1-4: what to read, how deep the recon goes, the throwaway test, diagnosing the core problem, the first message and its rules
+reference/sizing.md             # step 0, sizes, linked plans, existing plans and work before approval
+reference/discovery.md          # steps 1-4, research scope, throwaway test, diagnosis and first message
 reference/proposal.md           # steps 5-6: candidates and scoring, what the proposal holds, the systems-it-touches questions and the R2 example
-reference/writing-the-plan.md   # steps 7-9: the L2 plan sections, model per task, the builder-check prompt and sorting its answers, finishing and status
+reference/writing-the-plan.md   # steps 7-9, L2 sections, models, builder prompt, answers and status
 
 - Plan format, run rules, times: `PLAN_FORMAT.md`, `PLAN_RULES.md`, `TIMES.md` in `${CLAUDE_SKILL_DIR}/../ordynator/`.
 - Owner notes: `grep -rniE "owner.?note" TODO` (PLAN_RULES "Owner notes"); plans then run with `ordynator-prepare`

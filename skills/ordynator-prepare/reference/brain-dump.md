@@ -43,7 +43,7 @@ Contents: what counts as a dump · the ledger (nothing lost) · where each item 
 
 ## Models: by importance, not by size
 PLAN_RULES §1 decides. The trap in a dump is giving a small task a small model: a short task that must look or read
-great (polishing a logo, a hero line, a campaign text, a skill) is Opus even at ten minutes. Haiku only for the
+great (polishing a logo, a hero line, a campaign text, a skill) is Opus (GPT Astra) even at ten minutes. Haiku (GPT Luna) only for the
 mega easy and mechanical. Every item in the dump table names its model, so the owner can raise or lower it.
 
 ## The dump table (first part of the summary)
@@ -55,9 +55,9 @@ From your message (9 items, all placed)
 
 | Item | Where | Model | Status |
 |---|---|---|---|
-| **Logo polish** | shop-site QUICK.md #4 | opus | ready |
-| **Shop checkout flow** | shop-site TODO/Now/SHOP_CHECKOUT.md | sonnet | brainstorm |
-| **Footer contrast** | added to shop-site UI_PLAN stage 3 | sonnet | ready |
+| **Logo polish** | shop-site QUICK.md #4 | opus (GPT Astra) | ready |
+| **Shop checkout flow** | shop-site TODO/Now/SHOP_CHECKOUT.md | sonnet (GPT Sol) | brainstorm |
+| **Footer contrast** | added to shop-site UI_PLAN stage 3 | sonnet (GPT Sol) | ready |
 ```
 
 One row per destination (atoms that went to the same place share a row), the owner's name for the thing in bold,

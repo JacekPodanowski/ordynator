@@ -1,7 +1,7 @@
 ---
 name: ordynator-quick
 description: "Use to run only the quick tasks in TODO/QUICK.md: prepares every quick task, then launches each ready one as its own background subagent, leaving the big plans alone. Triggers: \"Ordynator quick\", \"quick run\", \"run the quick notes\", \"run QUICK only\", \"run only the quick tasks\", \"do the quick notes\", \"quick lane only\""
-model: sonnet
+model: sonnet  # (GPT Sol)
 ---
 
 # Ordynator quick: a run of QUICK.md only
@@ -15,7 +15,7 @@ one project (the repo the session started in).
   `QUICK TASKS`, each run in the repo it names, deleted from the North Star when done; one that waits for the owner's
   look stays with a `→ <owner>:` line until they confirm (`ordynator/PLAN_RULES.md` §6).
 - **Quota, push, ship and end-check rules are those of `ordynator`:** `ordynator/reference/quota.md` and
-  `ordynator/reference/push-and-end.md`; follow them as written. Quick-note rules and the annotation format:
+  `ordynator/reference/push-and-end.md`; use the current runtime's launch and wait rules. Quick-note rules and the annotation format:
   `${CLAUDE_SKILL_DIR}/../ordynator/PLAN_RULES.md` (section 4) and `ordynator-prepare/reference/quick-inbox.md`.
 - **No plan (`Now/`, `Future/`) is launched, and `TODO/ORDYNATOR_PLAN.md` is not touched.** Silent while working; no polling.
 - **The unit is a group of related quick tasks = one subagent.** Group by shared files and topic, at most 3 items a
@@ -33,10 +33,9 @@ one project (the repo the session started in).
 
 ## When you need more
 reference/prepare.md          # step 1 in full: sync, triage of raw notes (a-d), sorting ready / needs owner / done already, the bold → line, overlap with running plans, grouping rules
-reference/launch-and-run.md   # quota, the per-group launch prompt (agent, model, max 3), the first-wave table and ETA, handling group reports, retries
+reference/launch-and-run.md   # quota, the per-group launch prompt (agent, model, limits), the first-wave table and ETA, handling group reports, retries
 reference/push-and-clear.md   # push and ship, clearing done items from QUICK.md (remove vs keep and ask), the final message, mistakes to avoid
 
-- Quota probe: `python "${CLAUDE_SKILL_DIR}/../ordynator/scripts/ordynator_probe.py"`. Lane agent: `ordynator-lane` (`ordynator:ordynator-lane` as a plugin).
 - Plan format: `${CLAUDE_SKILL_DIR}/../ordynator/PLAN_FORMAT.md`.
 
 ## Your setup

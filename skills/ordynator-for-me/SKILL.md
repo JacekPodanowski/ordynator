@@ -1,7 +1,7 @@
 ---
 name: ordynator-for-me
 description: "Use for TODO/FOR_YOU.md (\"for me\", \"what is waiting for me\", \"my list\"): retries each item yourself, then explains what is really left in simple steps."
-model: sonnet
+model: sonnet  # (GPT Sol)
 ---
 
 # Ordynator for-me

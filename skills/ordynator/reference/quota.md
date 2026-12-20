@@ -1,54 +1,50 @@
-# Quota: how many lanes may run
+# Quota and lane control
 
-The reading, the lane limit, the 5-minute watch, stopping lanes by priority, the soft stop and the reset.
-`ordynator-quick` uses the same rules.
+Use your runtime throughout, including Quick. These instructions override tool examples elsewhere.
+Read before each launch wave (including retries and USER) and every five minutes during work.
+Show the probe line when reporting usage. Record the latest 5h reading per leg, ? if unavailable.
 
+## Shared limits
+Count every lane, including Q and USER. Take the lowest limit across both windows and available slots.
+Unknown usage adds no cap. Keep up to three planned lanes, five total with USER. Break ties in board order.
 
-## Reading
-`python <ordynator skill>/scripts/ordynator_probe.py` prints `5h 72% (resets in 1h 05m) · week 31% (resets in …) ·
-limit 2`. It reads the status line's file (`~/.claude/ordynator_usage.json`) when it is under 4 minutes old, else makes
-one tiny Haiku call (~5-10 s). Show this line whenever you report the quota.
-
-
-## The lane limit (every lane counts: planned, USER and Q)
-
-| 5h used | Week used | Lanes at most |
+| Used | 5h | Week |
 |---|---|---|
-| < 70% | < 80% | no quota cap: 3 planned, up to 5 with USER lanes |
-| 70-80% | — | 2 |
-| 80-90% | 80-90% | 1 |
-| ≥ 90% | ≥ 90% | 0: soft stop |
+| <70% | unrestricted | unrestricted |
+| 70–<80% | 2 | unrestricted |
+| 80–<90% | 1 | 1 |
+| ≥90% | 0 | 0 |
 
-The lower of the two windows wins. Unknown quota never throttles (Claude Code waits and continues at a limit).
-**Per-run cap (optional):** the owner may say "stop at 60% of 5h" for one run: an extra soft stop at that number for
-that window, kept in the session, never written into this skill; it ends with the run.
+An owner's run-specific cap (e.g. 60% of 5h) adds a soft stop for that window this run only.
+Over limit or higher priority ready: stop the last running row first, USER last, Q exempt from priority only.
+Message one at a time: "Finish your current stage, test and commit finished work by pathspec, leave no partial
+edits, update Progress, report partly." Wait for its report before the next stop. Never kill mid-edit.
+Mark ready and relaunch fresh from the first unticked stage when eligible.
 
+At zero slots from quota, park all lanes. Weekly stop ends the run with a report. For 5h, tell the owner
+the reset time, wait and recheck before relaunch. Reserve the last 10% for the owner.
 
-## When to read it
-- **Right before every launch** (a first wave, a next leg, a relaunch, a USER lane): one reading decides how many start.
-  Not after a lane report as such: the next launch reads it anyway.
-- **Every 5 minutes while lanes run, by the watch.** Start it once, right after the first launch, with
-  `run_in_background`: `python <ordynator skill>/scripts/ordynator_probe.py --watch`. It counts the running lanes
-  itself each time (every `ordynator-lane` transcript with no report, not killed, written in the last 30 min, in any
-  repo or session: the quota is one pool), so launches and finished lanes need no restart. It stays silent while
-  nothing needs doing and ends with one line only when you must act: `STOP n` (then start a new one after the stops),
-  or after 5h10m. Keep exactly one; stop it (`TaskStop`) at the end of the run.
-  Don't use a timer or ScheduleWakeup instead — the watch wakes you only when something changed — so your context lasts
-  the whole run.
+## Codex
+- Run `python "<ordynator folder>/scripts/ordynator_probe.py" --codex` using the signed-in CLI.
+  Request access if sandboxed. Never use Claude's cache, watch, transcripts or fallback.
+- `list_agent_models` once. Opus (GPT Astra), Sonnet (GPT Sol), Haiku (GPT Luna).
+  Pass the latest available non-legacy family ID to `spawn_agent`, unique name, `fork_turns="none"`,
+  medium effort. If unavailable inherit the parent and disclose. Never pass labels as IDs.
+- Send the usual prompt, project rules, claims and absolute role path
+  (`~/.claude/agents/ordynator-lane.md` or package `agents/ordynator-lane.md`). Tell agents to follow its body. The
+  coordinator alone updates the board and pushes. Reserve room for Q. Count helpers against free slots. Serialize overlapping writes.
+- Track this run's IDs via `list_agents`. Use `wait_agent` until reports or the next check (remaining ms).
+  Keep the deadline across reports. Soft-stop with `send_message`. At 5h stop use `clock.sleep`
+  until reset (five minutes if unknown), recheck on wake and wait again if still capped. Requires an open session.
+- On restart check live owners, commits and checked stages. Leave live or uncertain claims alone.
+  Give confirmed interrupted work to fresh agents with remaining stages and paths. Preserve edits.
 
-
-## Stopping lanes: by priority, one by one
-When the limit drops below the lanes running, stop the **lowest** lane first: the last running row of the run table
-(the table is in priority and plan order); USER lanes go last. The important plans then finish whole instead of every
-plan moving a bit and stopping halfway. `SendMessage` it: "finish your current stage, commit by pathspec what is
-finished and tested, leave nothing half-edited, mark Progress, report `partly`". Wait for its report before stopping
-the next. Never kill a lane mid-edit. Its row goes back to `ready`; when the limit allows, it relaunches as a fresh leg (a new
-`**Lane:**` agent id) from its first unticked stage.
-
-
-## Soft stop and the reset
-- **Soft stop** (≥ 90% or the per-run cap): no new lanes; stop the running ones as above. The last 10% is the owner's.
-- **5h soft stop:** start the watch with `--watch --target <lanes you want>` (ready lanes up to 3, plus USER lanes); it
-  ends with `LAUNCH up to n` after the reset.
-  Say it in one line: "Quota 91%. Lanes parked, I continue after the reset at 14:32. A good moment to /compact."
-- **Weekly soft stop:** end the run with the report (the reset is days away).
+## Claude Code
+- Recover via `scripts/ordynator_tail.py --killed --repo <repo>` (omit repo in North Star mode).
+- `python "<ordynator folder>/scripts/ordynator_probe.py"` reads `~/.claude/ordynator_usage.json`
+  from the status line if under four minutes old, else one Haiku (GPT Luna) call (~5–10s).
+- After launch run one probe with `--watch`, `run_in_background: true`. It counts unreported, unkilled
+  lane transcripts active within 30 minutes across repos and sessions. No timers or polling.
+  On `STOP n` use `SendMessage`, then restart the watch. Renew after 5h10m if needed.
+- Parked for 5h: suggest `/compact`, replace watch with `--watch --target <desired lanes>`,
+  wait for `LAUNCH up to n`. Stop the watch with `TaskStop` at run end.

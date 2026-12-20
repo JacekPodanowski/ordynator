@@ -16,15 +16,15 @@ The meta `Model` is the model of the biggest leg.
 Turn every owner note into stages or Decisions lines (keep their key words verbatim, PLAN_RULES "Owner notes"), then delete the note.
 Only part ready: split into two plans. Few tests: only the one or two that guard a real risk.
 
-**Haiku helpers: only when it really pays off.** A task inherits its leg's model. Give a task
-a cold Haiku helper only when its work is big and simple **and** needs little context the lane already holds (a sweep
+**Haiku (GPT Luna) helpers: only when it really pays off.** A task inherits its leg's model. Give a task
+a cold Haiku (GPT Luna) helper only when its work is big and simple **and** needs little context the lane already holds (a sweep
 over many files, an index, a long test or screenshot run, about 15 minutes or more). Never for a short task that follows
 the lane's own work: the cold model must re-read everything and ends up costing more. *Example (BLOG_MODULE,
-2026-11-07):* the closing "write `DOCS/BLOG.md`" task stays with the Sonnet lane that built the blog; a fresh Haiku would
+2026-11-07):* the closing "write `DOCS/BLOG.md`" task stays with the Sonnet (GPT Sol) lane that built the blog; a fresh Haiku (GPT Luna) would
 re-read thousands of lines for ten minutes of writing.
 
 ## 8 · Builder check
-Before handing the plan over, dispatch one fresh Sonnet subagent with this prompt (fill the path):
+Before handing the plan over, dispatch one fresh Sonnet (GPT Sol) subagent with this prompt (fill the path):
 
 ```
 You are a senior engineer on this project. You must build the plan at [PLAN_PATH] and cannot talk to its author.

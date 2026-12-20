@@ -1,7 +1,7 @@
 ---
 name: ordynator-setup
 description: "Use on the first launch of Ordynator in a project (\"setup the ordynator\", \"ordynator setup\", \"set up the todo\"): reads the environment, creates __PROJECT_STAR__.md, TODO/ and one rule block in the agent file."
-model: haiku
+model: haiku  # (GPT Luna)
 ---
 
 # Ordynator setup
@@ -11,8 +11,8 @@ model: haiku
    each project inside its own folder. Does `TODO/` exist? A legacy root `TODO.md`, `Now/`, or an old `TODO/PLAN.md` (`git mv` it to
    `TODO/ORDYNATOR_PLAN.md`)? Never lose or rewrite existing tasks: move them (keep text, ids, links) and list what you moved.
 2. **Read the environment** from the repo and your own session; never guess, ask only what you cannot read, one batch:
-   - **Agent:** Claude Code (background subagents: parallel lanes) or another agent (one plan at a time, in-session).
-   - **Agent file:** `CLAUDE.md` for Claude Code, else the file your agent loads (`AGENTS.md`, `GEMINI.md`, …).
+   - **Agent:** Claude Code or Codex with subagents runs parallel lanes. Otherwise run sequentially.
+   - **Agent file:** `CLAUDE.md` for Claude Code, otherwise the loaded file (`AGENTS.md`, etc.). Edit generated files at source.
    - **Working branch:** `git symbolic-ref --short refs/remotes/origin/HEAD`, else the current branch (`main`,
      `master`, `trunk`, …). **Remote:** `git remote` empty → nothing is pushed. No git repo → ask, then `git init`.
    - **Shell** (PowerShell, bash, zsh), **test command**, **ship command** (package files, Makefile, CI, docs).
@@ -32,7 +32,7 @@ model: haiku
 __PROJECT_STAR__.md (L1) sets the project's priorities; TODO/ORDYNATOR_PLAN.md is the run table and the claim board; plans live in TODO/Now, Future, Done (format and run rules: PLAN_FORMAT.md and PLAN_RULES.md in the ordynator skill folder).
 Before editing code, check the Running rows of TODO/ORDYNATOR_PLAN.md: a file owned by a running lane is not yours; the owner's own session always keeps its files.
 Skills: ordynator-new-idea (brainstorm), ordynator-prepare (sort), ordynator (run), ordynator-for-me, ordynator-document.
-Environment (wins over the skills' defaults): agent <Claude Code: parallel lanes | its name: one plan at a time, in-session>; working branch `<name>` (where the skills say `main`); push <to origin | none: no remote>; shell <name>; test `<cmd>`; ship `<cmd>`.
+Environment (wins over the skills' defaults): agent <name: parallel lanes | name: sequential>; working branch `<name>` (where the skills say `main`); push <to origin | none: no remote>; shell <name>; test `<cmd>`; ship `<cmd>`.
 ```
    The environment changes later (a renamed branch, another agent): edit that one line.
 5. Commit by pathspec (`TODO: set up Ordynator`). Report in 3 lines, one of them the environment found.

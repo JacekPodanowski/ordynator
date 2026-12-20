@@ -16,9 +16,9 @@ question batch of step 7.
    what they mean: ask once in the step 7 batch. Never leave a dash note standing.
    Format of an item:
    Each item is: title line (`# 3 name`), then the annotation in **bold** on the very next line, e.g.
-   `**→ lane Q · haiku · 5m · files: TODO/LANDING.md, CLAUDE.md**`, then the description. Never put it below the
-   description. A quick item without priority gets `medium` in the table (or the priority written after `→`). Every quick task stays in lane Q and names its own model (`haiku`, `sonnet` or `opus`). Simple, clear notes: handle them yourself (add `→ lane Q · <model> · 5m` and note files). Unclear: add
-   `→ needs owner: <one question>`. Never delete a note. Model by importance: Haiku only for the mega easy, Sonnet or Opus for real code or anything important.
+   `**→ lane Q · haiku · 5m · files: TODO/LANDING.md, CLAUDE.md**` (GPT Luna), then the description. Never put it below the
+   description. A quick item without priority gets `medium` in the table (or the priority written after `→`). Every quick task stays in lane Q and names its own model (`haiku` (GPT Luna), `sonnet` (GPT Sol) or `opus` (GPT Astra)). Simple, clear notes: handle them yourself (add `→ lane Q · <model> · 5m` and note files). Unclear: add
+   `→ needs owner: <one question>`. Never delete a note. Model by importance: Haiku (GPT Luna) only for the mega easy, Sonnet (GPT Sol) or Opus (GPT Astra) for real code or anything important.
 9. **Quick lane influences other plans: review it before the real launch.** A QUICK item can change files, behaviour or
    decisions a plan relies on (a rename, a dependency bump, a shared component, a doc a plan also edits). For every
    quick item that goes into Q or its own lane, compare its files and effect with the `Files` and goals of every

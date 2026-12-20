@@ -1,6 +1,7 @@
 """Quota probe and watch for Ordynator.
 
   python ordynator_probe.py                          one reading: `5h 41% (resets in 2h 10m) · week 9% (...) · limit none`
+  python ordynator_probe.py --codex                    one Codex reading, no Claude fallback
   python ordynator_probe.py --watch [--target M]
         run with run_in_background, once per run: every 5 min it reads the quota and counts the running lanes itself
         (ordynator_tail.running_lanes: every repo and session, the quota is one pool), so launches and finished lanes
@@ -8,7 +9,7 @@
         the lane limit drops below the running lanes (STOP), or, with --target (parked lanes after a soft stop), when
         the limit allows more than run now and fewer than M run (LAUNCH). Ends by itself after 5h10m.
 
-The reading comes from ~/.claude/ordynator_usage.json when it is under 4 min old (the status line writes it for free),
+The Claude reading comes from ~/.claude/ordynator_usage.json when it is under 4 min old (the status line writes it for free),
 otherwise from one tiny Haiku call (`claude -p`, stream-json rate_limit_event, ~5-10 s), which refreshes the file.
 Lane limit (reference/quota.md): 5h <70% none · 70-80% 2 · 80-90% 1 · >=90% 0; week <80% none · 80-90% 1 · >=90% 0;
 the lower wins; unknown never throttles. 'none' = no quota cap: Ordynator's own caps (3 planned, 5 with USER) hold."""
@@ -17,6 +18,68 @@ import json, os, subprocess, sys, tempfile, time
 PATH = os.path.join(os.path.expanduser("~"), ".claude", "ordynator_usage.json")
 FRESH_S, EVERY_S, LIFE_S = 240, 300, 5 * 3600 + 600
 NONE = 99
+
+
+def codex_windows(snapshot):
+    """Match by duration, since the order and available windows can vary."""
+    out = {}
+    for key in ("primary", "secondary"):
+        window = snapshot.get(key)
+        if not isinstance(window, dict):
+            continue
+        duration, used = window.get("windowDurationMins"), window.get("usedPercent")
+        if type(used) not in (int, float) or not 0 <= used <= 100:
+            continue
+        name = "five_hour" if duration == 300 else "seven_day" if duration == 10080 else None
+        if name:
+            reset = window.get("resetsAt")
+            if type(reset) is not int or not 0 < reset < 253402300800:
+                reset = None
+            out[name] = {"used_percentage": used, "resets_at": reset}
+    return out
+
+
+def codex_usage():
+    """Read the signed-in Codex CLI's account limits. No model turn or Claude cache."""
+    import shutil
+    import threading
+
+    exe = shutil.which("codex.exe" if os.name == "nt" else "codex")
+    if not exe:
+        raise RuntimeError("Codex CLI missing from PATH")
+    with subprocess.Popen([exe, "app-server"], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                          stderr=subprocess.DEVNULL, cwd=tempfile.gettempdir(),
+                          creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0)) as server:
+        def send(**message):
+            server.stdin.write(json.dumps(message).encode() + b"\n")
+            server.stdin.flush()
+
+        def result(request_id):
+            for raw in server.stdout:
+                reply = json.loads(raw)
+                if reply.get("id") != request_id:
+                    continue
+                if "error" in reply:
+                    raise RuntimeError("Codex rejected " + ("initialize" if request_id == 1 else "rateLimits/read"))
+                return reply.get("result") or {}
+            raise RuntimeError("Codex app-server timed out or exited")
+
+        # Local reads took under a second. Allow for a slow network.
+        deadline = threading.Timer(15, server.kill)
+        deadline.start()
+        try:
+            send(id=1, method="initialize", params={"clientInfo": {"name": "ordynator", "version": "1.0"}})
+            result(1)
+            send(method="initialized", params={})
+            send(id=2, method="account/rateLimits/read")
+            windows = codex_windows(result(2).get("rateLimits") or {})
+            if not windows:
+                raise RuntimeError("no Codex 5h or weekly limit available")
+            return windows
+        finally:
+            deadline.cancel()
+            if server.poll() is None:
+                server.terminate()
 
 
 def probe():
@@ -118,7 +181,18 @@ def watch(target):
 if __name__ == "__main__":
     sys.stdout.reconfigure(encoding="utf-8")
     a = sys.argv[1:]
-    if "--watch" in a:
+    if "--codex" in a or os.environ.get("CODEX_THREAD_ID"):
+        if a not in ([], ["--codex"]):
+            sys.exit("Codex: use --codex alone and wait for agents between readings")
+        try:
+            windows = codex_usage()
+        except (RuntimeError, ValueError, OSError, AttributeError) as error:
+            reason = str(error) if isinstance(error, RuntimeError) else type(error).__name__
+            print(f"{line(None)} ({reason})")
+            sys.exit(1)
+        reset = windows.get("five_hour", {}).get("resets_at")
+        print(line(windows) + (f" · 5h reset UTC {time.strftime('%Y-%m-%d %H:%M:%S', time.gmtime(reset))}" if reset else ""))
+    elif "--watch" in a:
         assert "--running" not in a, "--running is gone: the watch counts running lanes itself"
         watch(int(a[a.index("--target") + 1]) if "--target" in a else None)
     else:

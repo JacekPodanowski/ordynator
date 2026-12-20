@@ -1,7 +1,7 @@
 ---
 name: ordynator-document
 description: "Use to document finished plans (\"document\", \"ordynator document\", \"archive done plans\"): verifies they are complete, writes lasting behaviour into the docs, removes the plan, tidies active ones."
-model: sonnet
+model: sonnet  # (GPT Sol)
 ---
 
 # Ordynator document
@@ -29,7 +29,7 @@ active plans.
 - **Check every doc statement against the code** (`path:line`); never copy plan text blindly.
 - **Delete a plan only after the docs commit,** and never while it holds knowledge not yet documented.
 - **Prefer no new doc:** a new doc file only after the owner's yes (name, why no doc fits, its 3-5 lines).
-- Docs sweeps over many files go to a Haiku helper; you decide and verify. Commit by pathspec.
+- Docs sweeps over many files go to a Haiku (GPT Luna) helper; you decide and verify. Commit by pathspec.
 - Read `TODO/README.md` for which docs hold durable knowledge. For git mess (branches, worktrees, stashes) use
   `ordynator-prepare` instead.
 

@@ -30,7 +30,7 @@ the run command. Work in the repo the session started in; its `TODO/` is the boa
   solo/unattended mode ask nothing and list them as waiting. Never move a plan up to Ready without approval or a
   solved blocker you name.
 - **A brain dump: prepare is the wide skill, new-idea the focused one:** a message with many mixed tasks becomes an atom ledger, every
-  atom placed, nothing lost, a model per item by importance (a small logo polish is Opus): `reference/brain-dump.md`.
+  atom placed, nothing lost, a model per item by importance (a small logo polish is Opus (GPT Astra)): `reference/brain-dump.md`.
 - **QUICK.md is the owner's raw inbox:** triage every item, never delete a note; a dash note in a title is an order.
 - **The summary is three parts and nothing else** (after a brain dump, the dump table first); never print the sha, lane descriptions or detail paragraphs.
 - **Names, not IDs:** always the site/plan/user name, looked up first.
@@ -38,10 +38,10 @@ the run command. Work in the repo the session started in; its `TODO/` is the boa
 
 ## When you need more
 reference/git-cleanup.md          # step 0: hard rules and the backup-first recipe for branches, worktrees, stashes (other skills read this path)
-reference/steps.md                # the run in order (also: read only title + meta line, status must match the work, never touch a live Running plan): sync, for-me, owner notes, the state check table, sorting, the question batch, overlap and lane letters, writing ORDYNATOR_PLAN.md, the commit and the Prepared sha
-reference/quick-inbox.md          # steps 8-9: triaging QUICK.md notes, dash notes and the ship-error file, the bold → line format, reviewing the quick lane against plans
+reference/steps.md                # run order, title and metadata, Running plans, sync, for-me, owner notes, state checks, sorting, questions, overlap, lane letters, table and Prepared commit
+reference/quick-inbox.md          # steps 8-9, QUICK.md, dash notes, ship errors, annotation format and plan overlap
 reference/brain-dump.md           # a raw message with many tasks: what counts as a dump, the atom ledger, where each item goes, models, the dump table
-reference/for-you-and-summary.md  # for-me and "check before you show" in full, which gated items are auto-approved, standing approvals, the exact final summary with its example
+reference/for-you-and-summary.md  # owner review, standing approvals and exact summary example
 
 reference/development.md          # how to change this skill (not read during a run)
 

@@ -4,13 +4,15 @@ Which lanes start, the launch prompt, the first-wave table and ETA, what to do o
 retries, what may go on the owner's list, and how commands for the owner are written.
 
 ## Launch
-**Every lane that is Ready with no unmet `Needs`, of any priority** (priority only sets the order; at most the quota limit at once, max 3 planned, the
-rest start as slots free), in **one message**, `run_in_background: true`, `subagent_type: ordynator-lane` (`ordynator:ordynator-lane` as a plugin; definition
+**Every lane that is Ready with no unmet `Needs` at the highest priority still open** (strict priority,
+`PLAN_RULES.md` §3: Medium waits until every High plan is Done or truly blocked, Low waits for Medium; free slots stay
+empty rather than take lower work; lane Q is exempt. At most the quota limit at once, max 3 planned, the rest of that
+level start as slots free), together. Claude Code uses `run_in_background: true`, `subagent_type: ordynator-lane` (`ordynator:ordynator-lane` as a plugin; definition
 `agents/ordynator-lane.md` two levels above this skill;
 if that type is not found, use `general-purpose` with prompt prefix "Read the ordynator-lane.md agent file (path above) and follow
 its body as your rules."). Prompt, one line:
 `Lane A1. Plan: TODO/Now/SHIP_PLAN.md. Repo: <path>. Stages: 1-2. Other lanes now: B (files …), Q (files …).`
-and the Agent call's `model:` set to the leg's model (`opus`/`sonnet`; effort stays the agent's medium).
+Set the Claude Agent call’s `model:` to the leg’s model (`opus` (GPT Astra)/`sonnet` (GPT Sol); effort stays the agent's medium).
 **Plans run in legs.** The plan's `Legs` table (above its Goal) is the order: each leg a fresh lane (A1, A2…) on its
 model, launched the moment the previous leg reports `leg-done`, with no check of your own (the next leg re-runs the
 handover `Verify:` itself; your context stays small for a long run). No `Legs` table: count the open stages
@@ -39,13 +41,15 @@ ETA = the longest chain (a lane plus the lanes that `Needs` it). Lanes run in pa
 ## While running
 No polling, no chat. On a lane report: `git log -1` to check the commit exists, set the cell to `done <sha>`, push
 `main`, and append ` · 5h a→b% · Nm` to the `1 · done` the lane wrote in the plan's Legs cell (the 5h quota at the
-leg's launch and now, from `~/.claude/ordynator_usage.json` with no extra reading; the minutes it ran; `alone` if no
+leg's launch and now, latest reading, Claude uses `~/.claude/ordynator_usage.json`; the minutes it ran; `alone` if no
 other lane ran meanwhile; `TIMES.md` is calibrated from these), committed by pathspec
 (`partly`/`stopped` as reported; `leg-done` → launch the next leg), launch what became ready (a quota reading first).
-Any lane whose `Needs` is now done starts at once, whatever its priority; waiting plans (brainstorm/owner) block nothing.
+Any lane whose `Needs` is now done starts at once if its priority level is open (`PLAN_RULES.md` §3); truly blocked plans
+(brainstorm, waiting for the owner) hold no level back. Higher work became Ready while a lower lane runs: soft-stop the
+lower lane (the quota reference, "Stopping lanes") and launch the higher one.
 - **USER lanes** (the owner's order mid-run): add a row `USER1 | <what> | high | <model> | — | ~time | running`, launch
   with the prompt `Lane USER1. Task: <the owner's words, verbatim>. Repo: <path>. Other lanes now: …` (a plan path
-  instead when the work has one), on Sonnet unless the work needs Opus (`PLAN_RULES.md` §1). Its report is handled
+  instead when the work has one), on Sonnet (GPT Sol) unless the work needs Opus (GPT Astra) (`PLAN_RULES.md` §1). Its report is handled
   like any lane's.
 - **"How is it going?"**: read the meta line of each running plan; answer one real markdown table (not in a code block): Lane, Plan, Stages left, ~Time left. Nothing else.
 - **Collisions** are settled by the lanes (rule: first holder keeps the file; the owner's own session always keeps it). `partly`
@@ -64,7 +68,7 @@ Any lane whose `Needs` is now done starts at once, whatever its priority; waitin
   full path or starts from the repo root, one code block per command, tested to parse.
 
 ## Recovering a dead run
-The script only reads and sums up; a dead lane is never resumed, a fresh lane takes over its leg.
+Claude Code only. The script only reads and sums up; a dead lane is never resumed, a fresh lane takes over its leg.
 **At the start of every run**, one summary of the lanes that died without a report in the last 48 h:
 `python <ordynator skill>/scripts/ordynator_tail.py --killed --repo <repo root>` (project mode: only this repo's lanes;
 North Star mode: no `--repo`, every repo). Per line: agent id, lane and plan, why it died, uncommitted files. A plan
@@ -83,5 +87,5 @@ cache-write price and every later turn drags it — instead a fresh lane picks u
 - When a lane finishes its plan it sets the plan `Done` (`PLAN_FORMAT.md`). The `ORDYNATOR_PLAN.md` row says `done <sha>`.
 
 ## Mistakes to avoid
-Doing a task yourself · polling · reading code or full reports · launching a non-Ready plan · holding back a ready lane for priority, file overlap or unknown quota (lanes settle file collisions themselves) ·
+Doing a task yourself · polling · reading code or full reports · launching a non-Ready plan · launching a lower priority while a higher plan is still open, or filling a free slot with it · holding back a ready lane of the open level for file overlap or unknown quota (lanes settle file collisions themselves) ·
 pushing from a lane · chatting while lanes work.
