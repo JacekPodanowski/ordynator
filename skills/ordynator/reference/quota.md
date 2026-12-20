@@ -29,7 +29,7 @@ the reset time, wait and recheck before relaunch. Reserve the last 10% for the o
   Request access if sandboxed. Never use Claude's cache, watch, transcripts or fallback.
 - `list_agent_models` once. Opus (GPT Astra), Sonnet (GPT Sol), Haiku (GPT Luna).
   Pass the latest available non-legacy family ID to `spawn_agent`, unique name, `fork_turns="none"`,
-  medium effort. If unavailable inherit the parent and disclose. Never pass labels as IDs.
+  `reasoning_effort="medium"` for every subagent. If unavailable omit the model ID and disclose.
 - Send the usual prompt, project rules, claims and absolute role path
   (`~/.claude/agents/ordynator-lane.md` or package `agents/ordynator-lane.md`). Tell agents to follow its body. The
   coordinator alone updates the board and pushes. Reserve room for Q. Count helpers against free slots. Serialize overlapping writes.

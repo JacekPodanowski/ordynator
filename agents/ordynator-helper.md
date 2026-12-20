@@ -2,7 +2,7 @@
 name: ordynator-helper
 description: Ordynator Haiku helper. Does exactly one mechanical step given by a lane (sweep, index, test run, simple edit) and reports in 3 lines. Launched only by ordynator-lane.
 model: haiku
-effort: low
+effort: medium
 maxTurns: 60
 omitClaudeMd: true
 tools: Read, Write, Edit, Glob, Grep, Bash, PowerShell
